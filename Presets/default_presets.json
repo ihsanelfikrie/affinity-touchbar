@@ -869,9 +869,9 @@
               "iconOnly": true,
               "action": {
                 "type": "menu",
-                "menuPaths": [["Layer", "Arrange", "Align", "Align Centre"], ["Arrange", "Align Centre"]],
-                "fallbackTitles": ["Align Centre", "Align Center"],
-                "hudLabel": "Align Centre"
+                "menuPaths": [["Layer", "Arrange", "Align", "Centre"], ["Layer", "Arrange", "Align", "Center"], ["Arrange", "Align", "Centre"], ["Layer", "Alignment", "Align Centre"]],
+                "fallbackTitles": [],
+                "hudLabel": "Align Center (Horizontal)"
               }
             },
             {
@@ -882,12 +882,37 @@
               "iconOnly": true,
               "action": {
                 "type": "menu",
-                "menuPaths": [["Layer", "Arrange", "Align", "Align Middle"], ["Arrange", "Align Middle"]],
-                "fallbackTitles": ["Align Middle"],
-                "hudLabel": "Align Middle"
+                "menuPaths": [["Layer", "Arrange", "Align", "Middle"], ["Arrange", "Align", "Middle"], ["Layer", "Alignment", "Align Middle"]],
+                "fallbackTitles": [],
+                "hudLabel": "Align Middle (Vertical)"
               }
             }
           ]
+        },
+        {
+          "id": "vector_center_hv",
+          "kind": "button",
+          "title": "Center",
+          "sfSymbol": "scope",
+          "tintHex": "#0284C7",
+          "width": 68,
+          "action": {
+            "type": "sequence",
+            "hudLabel": "Center Object (H + V)",
+            "stepDelayMs": 35,
+            "steps": [
+              {
+                "type": "menu",
+                "menuPaths": [["Layer", "Arrange", "Align", "Centre"], ["Layer", "Arrange", "Align", "Center"], ["Arrange", "Align", "Centre"], ["Layer", "Alignment", "Align Centre"]],
+                "fallbackTitles": []
+              },
+              {
+                "type": "menu",
+                "menuPaths": [["Layer", "Arrange", "Align", "Middle"], ["Arrange", "Align", "Middle"], ["Layer", "Alignment", "Align Middle"]],
+                "fallbackTitles": []
+              }
+            ]
+          }
         }
       ]
     },
@@ -1149,6 +1174,31 @@
               }
             }
           ]
+        },
+        {
+          "id": "text_center_hv",
+          "kind": "button",
+          "title": "Center",
+          "sfSymbol": "scope",
+          "tintHex": "#D97706",
+          "width": 64,
+          "action": {
+            "type": "sequence",
+            "hudLabel": "Center Object (H + V)",
+            "stepDelayMs": 35,
+            "steps": [
+              {
+                "type": "menu",
+                "menuPaths": [["Layer", "Arrange", "Align", "Centre"], ["Layer", "Arrange", "Align", "Center"], ["Arrange", "Align", "Centre"], ["Layer", "Alignment", "Align Centre"]],
+                "fallbackTitles": []
+              },
+              {
+                "type": "menu",
+                "menuPaths": [["Layer", "Arrange", "Align", "Middle"], ["Arrange", "Align", "Middle"], ["Layer", "Alignment", "Align Middle"]],
+                "fallbackTitles": []
+              }
+            ]
+          }
         }
       ]
     },
@@ -1438,6 +1488,31 @@
               }
             }
           ]
+        },
+        {
+          "id": "macro_center_hv",
+          "kind": "button",
+          "title": "Center",
+          "sfSymbol": "scope",
+          "tintHex": "#16A34A",
+          "width": 66,
+          "action": {
+            "type": "sequence",
+            "hudLabel": "Center Object (H + V)",
+            "stepDelayMs": 35,
+            "steps": [
+              {
+                "type": "menu",
+                "menuPaths": [["Layer", "Arrange", "Align", "Centre"], ["Layer", "Arrange", "Align", "Center"], ["Arrange", "Align", "Centre"], ["Layer", "Alignment", "Align Centre"]],
+                "fallbackTitles": []
+              },
+              {
+                "type": "menu",
+                "menuPaths": [["Layer", "Arrange", "Align", "Middle"], ["Arrange", "Align", "Middle"], ["Layer", "Alignment", "Align Middle"]],
+                "fallbackTitles": []
+              }
+            ]
+          }
         },
         {
           "id": "macro_script_studio",
