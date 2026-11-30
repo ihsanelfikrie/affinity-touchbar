@@ -405,7 +405,7 @@ final class PresetStore {
 
     private static func fallbackConfig() -> PresetConfig {
         PresetConfig(
-            version: 8,
+            version: 1,
             targetBundleIds: PresetConfig.defaultBundleIds,
             showHUD: true,
             placement: 0,

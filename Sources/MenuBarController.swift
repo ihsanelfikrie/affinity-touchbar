@@ -322,7 +322,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     @objc private func showAbout() {
         let escDesc = TouchBarHardware.hasPhysicalEscapeKey ? "Physical Esc" : "Software Esc"
         let alert = NSAlert()
-        alert.messageText = "AffinityTouchBar v1.5.0"
+        alert.messageText = "AffinityTouchBar v1.0.0"
         alert.informativeText = "Open-source Touch Bar companion untuk Affinity (v3 by Canva & v1/v2) di semua MacBook Pro Touch Bar (Intel & Apple Silicon).\n\nPerangkat: \(TouchBarHardware.modelIdentifier) (\(TouchBarHardware.architectureLabel), \(escDesc))\nPreset aktif: \(store.userPresetsURL.path)"
         alert.alertStyle = .informational
         alert.addButton(withTitle: "OK")
