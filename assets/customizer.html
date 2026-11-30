@@ -1,0 +1,2154 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>AffinityTouchBar — Dashboard &amp; Customizer</title>
+<style>
+  :root {
+    --bg: #0f1116;
+    --panel: #171a21;
+    --panel2: #1f232c;
+    --border: rgba(255,255,255,0.09);
+    --text: #f3f4f6;
+    --muted: #9ca3af;
+    --accent: #3b82f6;
+    --teal: #0d9488;
+    --danger: #ef4444;
+    --success: #22c55e;
+    --warn: #f59e0b;
+  }
+  * { box-sizing: border-box; user-select: none; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+    font-size: 12.5px;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  input, textarea, select { user-select: text; font-family: inherit; }
+
+  /* Header */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 16px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    gap: 10px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand-title { font-weight: 700; font-size: 14px; letter-spacing: -0.2px; white-space: nowrap; }
+  .hw-pill {
+    font-size: 11px;
+    color: var(--muted);
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    padding: 3px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .actions { display: flex; gap: 7px; align-items: center; flex-shrink: 0; }
+
+  button {
+    border: 1px solid var(--border);
+    background: var(--panel2);
+    color: var(--text);
+    padding: 6px 10px;
+    border-radius: 7px;
+    font-size: 11.8px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.12s, border-color 0.12s;
+  }
+  button:hover { background: #292e3a; border-color: rgba(255,255,255,0.2); }
+  button.primary { background: var(--accent); border-color: transparent; color: #fff; font-weight: 600; }
+  button.primary:hover { background: #2563eb; }
+  button.teal { background: var(--teal); border-color: transparent; color: #fff; font-weight: 600; }
+  button.teal:hover { background: #0f766e; }
+  button.danger { color: #fca5a5; }
+  button.danger:hover { background: rgba(239,68,68,0.18); border-color: rgba(239,68,68,0.45); }
+  button.small { padding: 3.5px 7.5px; font-size: 11px; }
+
+  /* Live Touch Bar Hardware Preview */
+  .tb-preview-wrap {
+    padding: 9px 16px 11px;
+    background: #0b0c10;
+    border-bottom: 1px solid var(--border);
+  }
+  .tb-preview-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .tb-hardware {
+    background: #040405;
+    border: 1px solid rgba(255,255,255,0.13);
+    border-radius: 9px;
+    height: 44px;
+    padding: 5px 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+  }
+  .tb-esc {
+    background: #232429;
+    color: #e5e7eb;
+    border-radius: 6px;
+    height: 30px;
+    padding: 0 11px;
+    display: flex;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+  .tb-modes {
+    display: flex;
+    background: #1b1c20;
+    border-radius: 6px;
+    padding: 2px;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+  .tb-mode-tab {
+    height: 26px;
+    padding: 0 7px;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #9ca3af;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .tb-mode-tab.active { color: #fff; }
+  .tb-spacer { flex: 1; min-width: 6px; }
+  .tb-controls { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+  .tb-btn {
+    height: 30px;
+    padding: 0 9px;
+    border-radius: 6px;
+    background: #2b2c32;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid transparent;
+    white-space: nowrap;
+  }
+  .tb-btn.selected { border-color: #60a5fa; box-shadow: 0 0 0 2px rgba(59,130,246,0.35); }
+  .tb-slider {
+    height: 30px;
+    border-radius: 6px;
+    background: #212228;
+    border: 1px solid rgba(255,255,255,0.1);
+    padding: 0 9px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10.5px;
+    color: #e5e7eb;
+    cursor: pointer;
+  }
+  .tb-slider.selected { border-color: #60a5fa; box-shadow: 0 0 0 2px rgba(59,130,246,0.35); }
+  .tb-slider-track {
+    flex: 1;
+    height: 4px;
+    border-radius: 999px;
+    background: #3f414b;
+    position: relative;
+    min-width: 34px;
+  }
+  .tb-slider-knob {
+    position: absolute;
+    right: 20%;
+    top: -4px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #fff;
+  }
+  .tb-seg {
+    height: 30px;
+    border-radius: 6px;
+    background: #262830;
+    display: flex;
+    overflow: hidden;
+    border: 1px solid transparent;
+    cursor: pointer;
+  }
+  .tb-seg.selected { border-color: #60a5fa; box-shadow: 0 0 0 2px rgba(59,130,246,0.35); }
+  .tb-seg-part {
+    padding: 0 8px;
+    display: flex;
+    align-items: center;
+    font-size: 10.5px;
+    border-right: 1px solid rgba(255,255,255,0.08);
+    white-space: nowrap;
+  }
+  .tb-seg-part:last-child { border-right: none; }
+  .tb-divider { width: 2px; height: 20px; background: rgba(255,255,255,0.2); border-radius: 1px; margin: 0 2px; }
+  .tb-overflow-badge {
+    height: 30px;
+    padding: 0 8px;
+    border-radius: 6px;
+    background: rgba(245,158,11,0.18);
+    border: 1px dashed rgba(245,158,11,0.6);
+    color: #fcd34d;
+    display: flex;
+    align-items: center;
+    font-size: 10.5px;
+  }
+  .tb-utils { display: flex; gap: 3px; flex-shrink: 0; }
+  .tb-util-btn {
+    height: 30px;
+    width: 24px;
+    border-radius: 6px;
+    background: #232429;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    color: #d1d5db;
+  }
+
+  /* Dashboard Sub-navigation */
+  .subnav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+  }
+  .subnav-btn {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--muted);
+    padding: 5px 12px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .subnav-btn:hover { background: rgba(255,255,255,0.04); color: var(--text); }
+  .subnav-btn.active {
+    background: rgba(59,130,246,0.15);
+    border-color: rgba(59,130,246,0.35);
+    color: #93c5fd;
+  }
+  .subnav-btn.teal.active {
+    background: rgba(13,148,136,0.2);
+    border-color: rgba(13,148,136,0.45);
+    color: #5eead4;
+  }
+  .subnav-stats { margin-left: auto; font-size: 11px; color: var(--muted); }
+
+  /* Panes */
+  .workspace {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 235px 300px 1fr;
+    min-height: 0;
+  }
+  .artboard-workspace {
+    flex: 1;
+    display: none;
+    grid-template-columns: 1fr 370px;
+    min-height: 0;
+  }
+  .json-workspace {
+    flex: 1;
+    display: none;
+    flex-direction: column;
+    padding: 16px;
+    gap: 10px;
+    min-height: 0;
+  }
+  .settings-pane {
+    flex: 1;
+    display: none;
+    overflow-y: auto;
+    padding: 18px 24px;
+    max-width: 880px;
+  }
+
+  .col {
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    background: var(--bg);
+  }
+  .col:last-child { border-right: none; background: var(--panel); }
+  .col-head {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: 600;
+    font-size: 12px;
+    background: rgba(255,255,255,0.02);
+    gap: 6px;
+  }
+  .col-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .list-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    cursor: pointer;
+  }
+  .list-card:hover { border-color: rgba(255,255,255,0.22); }
+  .list-card.active {
+    background: rgba(59,130,246,0.16);
+    border-color: rgba(59,130,246,0.62);
+  }
+  .card-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+  .card-title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card-sub { font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 170px; }
+  .card-btns { display: flex; gap: 3px; flex-shrink: 0; }
+
+  /* Forms & Fields */
+  .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 11px; }
+  .field label { font-size: 10.8px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  input[type="text"], input[type="number"], select, textarea {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 7px;
+    padding: 6.5px 9px;
+    font-size: 12.2px;
+    outline: none;
+  }
+  input[type="color"] {
+    width: 28px;
+    height: 22px;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: transparent;
+    cursor: pointer;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  textarea { min-height: 66px; resize: vertical; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 11.3px; }
+
+  .symbol-grid { display: flex; flex-wrap: wrap; gap: 4px; }
+  .sym-chip {
+    padding: 3.5px 7px;
+    border-radius: 6px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    font-size: 10.8px;
+    cursor: pointer;
+  }
+  .sym-chip:hover { border-color: rgba(255,255,255,0.28); }
+  .sym-chip.active { border-color: var(--accent); background: rgba(59,130,246,0.2); color: #93c5fd; }
+
+  .color-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .swatch {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid transparent;
+  }
+  .swatch.active { border-color: #fff; transform: scale(1.08); }
+
+  .shortcut-box { display: flex; gap: 8px; align-items: center; }
+  .mod-pills { display: flex; gap: 5px; margin-top: 4px; flex-wrap: wrap; }
+  .mod-pill {
+    padding: 3px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .mod-pill.active { background: rgba(59,130,246,0.22); border-color: var(--accent); color: #bfdbfe; }
+  .rec-btn { min-width: 120px; }
+  .rec-btn.recording { background: rgba(239,68,68,0.22); border-color: var(--danger); color: #fecaca; }
+
+  .subitems-box, .seq-box, .ab-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 10px;
+    margin-bottom: 11px;
+  }
+  .seq-step {
+    border: 1px solid var(--border);
+    background: var(--panel);
+    border-radius: 8px;
+    padding: 8px;
+    margin-top: 7px;
+  }
+  .seq-step-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 7px;
+    gap: 6px;
+  }
+
+  /* Artboard Studio Grid */
+  .ab-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+    gap: 10px;
+    align-content: start;
+  }
+  .ab-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    cursor: pointer;
+  }
+  .ab-card:hover { border-color: rgba(255,255,255,0.22); }
+  .ab-card.active { border-color: var(--teal); background: rgba(13,148,136,0.12); }
+  .ab-preview-stage {
+    height: 76px;
+    background: #0a0b0e;
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 8px;
+    overflow: hidden;
+  }
+  .ab-rect-mini {
+    background: #e5e7eb;
+    border-radius: 2px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+  }
+  .ab-badges { display: flex; gap: 5px; flex-wrap: wrap; }
+  .badge {
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: rgba(255,255,255,0.07);
+    color: #d1d5db;
+  }
+  .badge.teal { background: rgba(13,148,136,0.22); color: #5eead4; }
+  .badge.blue { background: rgba(59,130,246,0.22); color: #93c5fd; }
+
+  .settings-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+  }
+  .settings-card h3 { margin: 0 0 10px; font-size: 13.5px; }
+  .check-row { display: flex; align-items: center; gap: 9px; padding: 4px 0; }
+
+  /* Catalog Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.68);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 90;
+  }
+  .modal {
+    width: 740px;
+    max-height: 82vh;
+    background: var(--panel);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .modal-head {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 700;
+    gap: 10px;
+  }
+  .modal-body {
+    padding: 12px 16px;
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .cat-item {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 11px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .cat-item:hover { border-color: var(--accent); background: rgba(59,130,246,0.12); }
+
+  .toast {
+    position: fixed;
+    bottom: 16px;
+    right: 16px;
+    background: #1e293b;
+    color: #fff;
+    padding: 9px 14px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.16);
+    font-weight: 600;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: all 0.18s;
+    pointer-events: none;
+    z-index: 120;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast.err { background: #7f1d1d; }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-title">AffinityTouchBar Dashboard</div>
+      <div id="hwPill" class="hw-pill">Memeriksa perangkat...</div>
+    </div>
+    <div class="actions">
+      <button onclick="sendMsg({action:'togglePreview'})">Pin Touch Bar</button>
+      <button onclick="sendMsg({action:'importPresets'})">Import</button>
+      <button onclick="sendMsg({action:'exportPresets'})">Export</button>
+      <button class="danger" onclick="sendMsg({action:'resetDefaults'})">Reset</button>
+      <button class="primary" onclick="saveAndApply()">Simpan &amp; Terapkan</button>
+    </div>
+  </div>
+
+  <div class="tb-preview-wrap">
+    <div class="tb-preview-meta">
+      <span>Preview Touch Bar Aktif (klik kontrol untuk edit atau klik tab mode untuk ganti preview)</span>
+      <span id="widthInfo">Layout: Standard</span>
+    </div>
+    <div id="tbHardware" class="tb-hardware"></div>
+  </div>
+
+  <div class="subnav">
+    <button id="tabBuilder" class="subnav-btn active" onclick="switchTab('builder')">Dashboard Builder</button>
+    <button id="tabArtboards" class="subnav-btn teal" onclick="switchTab('artboards')">Artboard Templates</button>
+    <button id="tabJson" class="subnav-btn" onclick="switchTab('json')">Raw JSON Studio</button>
+    <button id="tabSettings" class="subnav-btn" onclick="switchTab('settings')">Global &amp; Mac Hardware</button>
+    <span id="navStats" class="subnav-stats"></span>
+  </div>
+
+  <!-- Tab 1: Visual Builder -->
+  <div id="builderPane" class="workspace">
+    <div class="col">
+      <div class="col-head">
+        <span>Mode Touch Bar</span>
+        <button class="small primary" onclick="addMode()">+ Mode</button>
+      </div>
+      <div id="modeList" class="col-body"></div>
+    </div>
+
+    <div class="col">
+      <div class="col-head">
+        <span>Kontrol di Mode</span>
+        <div style="display:flex;gap:4px;">
+          <button class="small" onclick="openCatalog()">+ Katalog</button>
+          <button class="small" onclick="addDividerItem()" title="Tambah pemisah">|</button>
+          <button class="small primary" onclick="addBlankItem()">+ Baru</button>
+        </div>
+      </div>
+      <div id="itemList" class="col-body"></div>
+    </div>
+
+    <div class="col">
+      <div class="col-head">
+        <span id="inspectorTitle">Inspector</span>
+      </div>
+      <div id="inspectorBody" class="col-body"></div>
+    </div>
+  </div>
+
+  <!-- Tab 2: Artboard Templates Studio -->
+  <div id="artboardsPane" class="artboard-workspace">
+    <div class="col">
+      <div class="col-head">
+        <span>Template Artboard Tersimpan — Klik "Buat Sekarang" atau pasang ke Touch Bar</span>
+        <button class="small teal" onclick="addNewArtboardTemplate()">+ Template Baru</button>
+      </div>
+      <div id="artboardGrid" class="col-body"></div>
+    </div>
+    <div class="col">
+      <div class="col-head">
+        <span id="abEditorTitle">Editor Template Artboard</span>
+      </div>
+      <div id="abEditorBody" class="col-body"></div>
+    </div>
+  </div>
+
+  <!-- Tab 3: Raw JSON Studio -->
+  <div id="jsonPane" class="json-workspace">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+      <div>
+        <strong style="font-size:13px;">Power Editor (JSON Lengkap)</strong>
+        <div style="font-size:11px;color:var(--muted);">Edit struktur preset apa pun secara langsung: mode, kontrol, makro urutan, maupun daftar template Artboard.</div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button onclick="formatRawJson()">Format Rapi</button>
+        <button onclick="refreshRawJsonFromConfig()">Muat Ulang dari Dashboard</button>
+        <button class="primary" onclick="applyRawJson()">Terapkan JSON ke Dashboard</button>
+      </div>
+    </div>
+    <textarea id="rawJsonEditor" style="flex:1;min-height:0;padding:12px;font-size:11.5px;line-height:1.45;"></textarea>
+  </div>
+
+  <!-- Tab 4: Global Settings -->
+  <div id="settingsPane" class="settings-pane">
+    <div class="settings-card">
+      <h3>Kompatibilitas Semua MacBook Touch Bar</h3>
+      <div class="field">
+        <label>Mode Tampilan Touch Bar</label>
+        <select id="cfgPlacement" onchange="updateGlobalSettings()">
+          <option value="0">Standard — Sisakan tombol Esc &amp; Control Strip kanan (Cocok semua MacBook)</option>
+          <option value="1">Full-Width Expanded — Ruang kontrol jauh lebih luas (Otomatis tambah tombol Esc di MacBook Intel 2016–2019)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Sensitivitas Brush Size Scrubber (<span id="brushStepLbl">6.5</span> pt per step)</label>
+        <input id="cfgBrushStep" type="range" min="3" max="13" step="0.5" oninput="updateGlobalSettings()">
+      </div>
+      <div class="check-row">
+        <input id="cfgShowHUD" type="checkbox" onchange="updateGlobalSettings()">
+        <label for="cfgShowHUD">Tampilkan HUD notifikasi mini di bawah layar saat slider/tombol ditekan</label>
+      </div>
+      <div class="check-row">
+        <input id="cfgShowTray" type="checkbox" onchange="updateGlobalSettings()">
+        <label for="cfgShowTray">Tampilkan ikon cepat AffinityTouchBar di Control Strip kanan</label>
+      </div>
+      <div class="check-row">
+        <input id="cfgTextHotkeys" type="checkbox" onchange="updateGlobalSettings()">
+        <label for="cfgTextHotkeys">Aktifkan Shortcut Tipografi saat Affinity aktif (⌃⌥↑ ×1.618, ⌃⌥↓ ÷1.618, ⌃⌥D Duplikat+÷1.618, ⌃⌥←/→ Font)</label>
+      </div>
+    </div>
+
+    <div class="settings-card">
+      <h3>Aplikasi Target (Auto-Aktif Saat Dibuka)</h3>
+      <div id="bundleChecks"></div>
+      <div class="field" style="margin-top:10px;">
+        <label>Custom Bundle ID Tambahan (pisahkan dengan koma)</label>
+        <input id="cfgExtraBundles" type="text" placeholder="contoh: com.seriflabs.affinitydesigner2.beta" onchange="updateGlobalSettings()">
+      </div>
+    </div>
+
+    <div class="settings-card">
+      <h3>Lokasi Preset &amp; Izin Sistem</h3>
+      <div id="presetsPathLbl" style="color:var(--muted);font-size:11.5px;margin-bottom:10px;"></div>
+      <div style="display:flex;gap:8px;">
+        <button onclick="sendMsg({action:'revealPresets'})">Buka File presets.json di Finder</button>
+        <button onclick="sendMsg({action:'openAccessibility'})">Buka Pengaturan Accessibility Mac</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Action Catalog Modal -->
+  <div id="catalogModal" class="modal-backdrop" onclick="if(event.target===this) closeCatalog()">
+    <div class="modal">
+      <div class="modal-head">
+        <span>Katalog Kontrol &amp; Aksi Affinity</span>
+        <input id="catalogSearch" type="text" placeholder="Cari tools, artboard, shortcut..." style="max-width:250px;" oninput="renderCatalogItems()">
+        <button class="small" onclick="closeCatalog()">Tutup</button>
+      </div>
+      <div id="catalogGrid" class="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+<script>
+const KNOWN_BUNDLES = [
+  { id: "com.canva.affinity", label: "Affinity v3 (by Canva)" },
+  { id: "com.seriflabs.affinitydesigner2", label: "Affinity Designer 2" },
+  { id: "com.seriflabs.affinityphoto2", label: "Affinity Photo 2" },
+  { id: "com.seriflabs.affinitypublisher2", label: "Affinity Publisher 2" },
+  { id: "com.seriflabs.affinitydesigner", label: "Affinity Designer v1" },
+  { id: "com.seriflabs.affinityphoto", label: "Affinity Photo v1" },
+  { id: "com.seriflabs.affinitypublisher", label: "Affinity Publisher v1" }
+];
+
+const QUICK_SYMBOLS = [
+  "paintbrush.pointed", "rectangle.stack.badge.plus", "rectangle.badge.plus", "aspectratio", "doc.badge.plus",
+  "square.grid.2x2", "pentagon", "textformat", "paintpalette", "bolt", "sparkles", "crop", "wand.and.stars",
+  "eye", "scope", "square.and.arrow.up", "scribble.variable", "folder", "scissors", "cursorarrow",
+  "slider.horizontal.3", "waveform.path.ecg", "sun.max", "ruler", "star", "iphone", "play.rectangle"
+];
+
+const ACCENT_SWATCHES = ["#2563EB", "#0D9488", "#7C3AED", "#0284C7", "#D97706", "#DB2777", "#16A34A", "#DC2626"];
+
+const ASPECT_PRESETS = [
+  { label: "IG Feed 4:5 (1080×1350)", name: "IG Feed 4:5", cat: "Social", w: 1080, h: 1350, slides: 1, gap: 100, mode: "seamless" },
+  { label: "IG Story / Reels 9:16 (1080×1920)", name: "IG Story 9:16", cat: "Social", w: 1080, h: 1920, slides: 1, gap: 100, mode: "seamless" },
+  { label: "IG Square 1:1 (1080×1080)", name: "IG Square 1:1", cat: "Social", w: 1080, h: 1080, slides: 1, gap: 100, mode: "seamless" },
+  { label: "Carousel 3× 4:5 Seamless", name: "Carousel 3x Seamless", cat: "Carousel", w: 1080, h: 1350, slides: 3, gap: 100, mode: "seamless" },
+  { label: "Carousel 5× 4:5 Grid", name: "Carousel 5x Grid", cat: "Carousel", w: 1080, h: 1350, slides: 5, gap: 120, mode: "grid" },
+  { label: "YouTube / Slide 16:9 (1920×1080)", name: "YouTube 16:9", cat: "Video", w: 1920, h: 1080, slides: 1, gap: 100, mode: "seamless" },
+  { label: "Poster A4 (2480×3508)", name: "Poster A4", cat: "Print", w: 2480, h: 3508, slides: 1, gap: 100, mode: "seamless" },
+  { label: "LinkedIn Banner (1584×396)", name: "LinkedIn Banner", cat: "Social", w: 1584, h: 396, slides: 1, gap: 100, mode: "seamless" }
+];
+
+const CATALOG = [
+  { group: "Artboard Cepat", title: "IG Feed 4:5 (1080×1350)", kind: "button", btnTitle: "4:5", sfSymbol: "rectangle.portrait", width: 54, tintHex: "#DB2777", action: { type: "createArtboard", hudLabel: "Artboard IG 4:5 (1080×1350)", artboard: { width: 1080, height: 1350, slides: 1, gap: 100, target: "currentDoc", carouselMode: "seamless" } } },
+  { group: "Artboard Cepat", title: "IG Story / Reels 9:16 (1080×1920)", kind: "button", btnTitle: "9:16", sfSymbol: "iphone", width: 58, tintHex: "#7C3AED", action: { type: "createArtboard", hudLabel: "Artboard Story (1080×1920)", artboard: { width: 1080, height: 1920, slides: 1, gap: 100, target: "currentDoc", carouselMode: "seamless" } } },
+  { group: "Artboard Cepat", title: "IG Square 1:1 (1080×1080)", kind: "button", btnTitle: "1:1", sfSymbol: "square", width: 54, tintHex: "#2563EB", action: { type: "createArtboard", hudLabel: "Artboard Square (1080×1080)", artboard: { width: 1080, height: 1080, slides: 1, gap: 100, target: "currentDoc", carouselMode: "seamless" } } },
+  { group: "Artboard Cepat", title: "Carousel 3× 4:5 Seamless (3240×1350)", kind: "button", btnTitle: "3×Car", sfSymbol: "rectangle.3.group", width: 68, tintHex: "#0D9488", action: { type: "createArtboard", hudLabel: "Carousel 3× 4:5 (3240×1350)", artboard: { width: 1080, height: 1350, slides: 3, gap: 100, target: "currentDoc", carouselMode: "seamless" } } },
+  { group: "Artboard Cepat", title: "New Doc: Carousel 5× Grid", kind: "button", btnTitle: "5×Grid", sfSymbol: "square.grid.3x2", width: 72, tintHex: "#D97706", action: { type: "createArtboard", hudLabel: "New Doc: Carousel 5× Grid", artboard: { width: 1080, height: 1350, slides: 5, gap: 120, target: "newDoc", carouselMode: "grid" } } },
+  { group: "Artboard Cepat", title: "Convert Object to Artboard", kind: "button", btnTitle: "→AB", sfSymbol: "aspectratio", width: 64, action: { type: "menu", menuPaths: [["Vector", "Convert Object to Artboard"], ["Layer", "Convert Object to Artboard"]], fallbackTitles: ["Convert Object to Artboard"], hudLabel: "Convert Object to Artboard" } },
+
+  { group: "Brush & Pixel", title: "Brush Size Scrubber", kind: "brushSizeSlider", width: 128 },
+  { group: "Brush & Pixel", title: "Opacity Slider (1-100%)", kind: "opacitySlider", width: 186 },
+  { group: "Brush & Pixel", title: "Swap Color (X)", kind: "button", btnTitle: "Swap", sfSymbol: "arrow.left.arrow.right", action: { type: "keystroke", key: "x", modifiers: [], hudLabel: "Swap Color (X)" } },
+  { group: "Brush & Pixel", title: "New Pixel Layer", kind: "button", btnTitle: "+Pixel", sfSymbol: "square.stack.3d.up", action: { type: "menuOrKey", menuPaths: [["Pixel", "New Pixel Layer"], ["Layer", "New Pixel Layer"]], key: "n", modifiers: ["cmd", "shift"], hudLabel: "New Pixel Layer" } },
+  { group: "Brush & Pixel", title: "New Mask Layer", kind: "button", btnTitle: "Mask", sfSymbol: "circle.lefthalf.filled", action: { type: "menu", menuPaths: [["Pixel", "New Mask Layer", "Mask Layer"], ["Layer", "New Mask Layer"]], fallbackTitles: ["Mask Layer", "New Mask Layer"], hudLabel: "New Mask Layer" } },
+  { group: "Brush & Pixel", title: "Deselect (Cmd+D)", kind: "button", btnTitle: "Desel", sfSymbol: "xmark.square", action: { type: "keystroke", key: "d", modifiers: ["cmd"], hudLabel: "Deselect" } },
+
+  { group: "Typography & 1.618", title: "Font Size Scrubber", kind: "fontSizeSlider", width: 114 },
+  { group: "Typography & 1.618", title: "Font × 1.618 (Golden Ratio)", kind: "button", btnTitle: "×1.6", action: { type: "sequence", hudLabel: "Font × 1.618", stepDelayMs: 30, steps: [{ type: "keystroke", key: ".", modifiers: ["cmd", "shift"] }, { type: "keystroke", key: ".", modifiers: ["cmd", "shift"] }, { type: "keystroke", key: ".", modifiers: ["cmd", "shift"] }] } },
+  { group: "Typography & 1.618", title: "Font ÷ 1.618 (Golden Ratio)", kind: "button", btnTitle: "÷1.6", action: { type: "sequence", hudLabel: "Font ÷ 1.618", stepDelayMs: 30, steps: [{ type: "keystroke", key: ",", modifiers: ["cmd", "shift"] }, { type: "keystroke", key: ",", modifiers: ["cmd", "shift"] }, { type: "keystroke", key: ",", modifiers: ["cmd", "shift"] }] } },
+  { group: "Typography & 1.618", title: "Duplikat Font + ÷ 1.618", kind: "button", btnTitle: "Dup÷φ", action: { type: "sequence", hudLabel: "Duplikat Font ÷ 1.618", stepDelayMs: 65, steps: [{ type: "keystroke", key: "j", modifiers: ["cmd"] }, { type: "keystroke", key: ",", modifiers: ["cmd", "shift"] }, { type: "keystroke", key: ",", modifiers: ["cmd", "shift"] }, { type: "keystroke", key: ",", modifiers: ["cmd", "shift"] }] } },
+
+  { group: "Studios Affinity", title: "Vector Studio", kind: "button", btnTitle: "Vec", sfSymbol: "pentagon", action: { type: "menu", menuPaths: [["Window", "Vector"], ["Affinity", "Studios", "Vector"]], fallbackTitles: ["Vector", "Designer Persona"], hudLabel: "Studio: Vector" } },
+  { group: "Studios Affinity", title: "Pixel Studio", kind: "button", btnTitle: "Pix", sfSymbol: "paintbrush.pointed", action: { type: "menu", menuPaths: [["Window", "Pixel"], ["Affinity", "Studios", "Pixel"]], fallbackTitles: ["Pixel", "Pixel Persona"], hudLabel: "Studio: Pixel" } },
+  { group: "Studios Affinity", title: "Layout Studio", kind: "button", btnTitle: "Lay", sfSymbol: "doc.richtext", action: { type: "menu", menuPaths: [["Window", "Layout"], ["Affinity", "Studios", "Layout"]], fallbackTitles: ["Layout", "Publisher Persona"], hudLabel: "Studio: Layout" } },
+  { group: "Studios Affinity", title: "Canva Studio", kind: "button", btnTitle: "AI", sfSymbol: "sparkles", action: { type: "menu", menuPaths: [["Window", "Canva"], ["Affinity", "Studios", "Canva AI"]], fallbackTitles: ["Canva", "Canva AI"], hudLabel: "Studio: Canva" } },
+  { group: "Studios Affinity", title: "Scripting Studio", kind: "button", btnTitle: "Script", sfSymbol: "terminal", action: { type: "menu", menuPaths: [["Window", "Scripting"], ["Affinity", "Studios", "Scripting"]], fallbackTitles: ["Scripting"], hudLabel: "Studio: Scripting" } },
+  { group: "Studios Affinity", title: "Export Dialog", kind: "button", btnTitle: "Export", sfSymbol: "square.and.arrow.up", tintHex: "#16A34A", action: { type: "menuOrKey", menuPaths: [["File", "Export"], ["File", "Export..."]], key: "s", modifiers: ["cmd", "opt", "shift"], hudLabel: "Export" } },
+
+  { group: "Vector & Layout", title: "Convert to Curves (Outline)", kind: "button", btnTitle: "Outline", sfSymbol: "scribble.variable", action: { type: "menuOrKey", menuPaths: [["Vector", "Convert to Curves"], ["Layer", "Convert to Curves"]], key: "return", modifiers: ["cmd"], hudLabel: "Convert to Curves" } },
+  { group: "Vector & Layout", title: "Group (Cmd+G)", kind: "button", btnTitle: "Group", sfSymbol: "folder", action: { type: "keystroke", key: "g", modifiers: ["cmd"], hudLabel: "Group" } },
+  { group: "Vector & Layout", title: "Duplicate (Cmd+J)", kind: "button", btnTitle: "Dup", sfSymbol: "plus.square.on.square", action: { type: "keystroke", key: "j", modifiers: ["cmd"], hudLabel: "Duplicate" } },
+  { group: "Vector & Layout", title: "Flip Horizontal", kind: "button", btnTitle: "Flip H", sfSymbol: "arrow.left.and.right.righttriangle.left.righttriangle.right", action: { type: "menu", menuPaths: [["Layer", "Arrange", "Flip Horizontal"], ["Arrange", "Flip Horizontal"]], fallbackTitles: ["Flip Horizontal"], hudLabel: "Flip Horizontal" } },
+  { group: "Vector & Layout", title: "Align Centre", kind: "button", btnTitle: "Align C", sfSymbol: "align.horizontal.center", action: { type: "menu", menuPaths: [["Layer", "Arrange", "Align", "Align Centre"], ["Arrange", "Align Centre"]], fallbackTitles: ["Align Centre", "Align Center"], hudLabel: "Align Centre" } },
+  { group: "Vector & Layout", title: "Expand Stroke", kind: "button", btnTitle: "Expand", sfSymbol: "arrow.up.left.and.arrow.down.right", action: { type: "menu", menuPaths: [["Vector", "Expand Stroke"], ["Layer", "Expand Stroke"]], fallbackTitles: ["Expand Stroke"], hudLabel: "Expand Stroke" } },
+
+  { group: "Color & View", title: "Adjustment: Curves", kind: "button", btnTitle: "Curve Adj", sfSymbol: "waveform.path.ecg", action: { type: "menuOrKey", menuPaths: [["Pixel", "New Adjustment Layer", "Curves…"], ["Layer", "New Adjustment Layer", "Curves"]], key: "m", modifiers: ["cmd"], hudLabel: "Adjustment: Curves" } },
+  { group: "Color & View", title: "Adjustment: HSL", kind: "button", btnTitle: "HSL", sfSymbol: "slider.horizontal.3", action: { type: "menuOrKey", menuPaths: [["Pixel", "New Adjustment Layer", "HSL…"], ["Layer", "New Adjustment Layer", "HSL"]], key: "u", modifiers: ["cmd"], hudLabel: "Adjustment: HSL" } },
+  { group: "Color & View", title: "Toggle UI (Tab)", kind: "button", btnTitle: "Hide UI", sfSymbol: "eye", action: { type: "keystroke", key: "tab", modifiers: [], hudLabel: "Toggle UI" } },
+  { group: "Color & View", title: "Split View", kind: "button", btnTitle: "Split", sfSymbol: "rectangle.split.2x1", action: { type: "menu", menuPaths: [["View", "Mode", "Split View"], ["View", "View Mode", "Split View"]], fallbackTitles: ["Split View"], hudLabel: "Split View" } }
+];
+
+let config = null;
+let hwInfo = {};
+let activeTab = "builder";
+let selectedModeIdx = 0;
+let selectedItemIdx = 0;
+let selectedSubIdx = -1;
+let selectedAbIdx = 0;
+let shortcutCaptureTarget = null; // null | { kind: "main" } | { kind: "step", stepIdx: number }
+
+function sendMsg(payload) {
+  if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.customizer) {
+    window.webkit.messageHandlers.customizer.postMessage(payload);
+  }
+}
+
+window.__initCustomizer = function(cfg, hw) {
+  config = JSON.parse(JSON.stringify(cfg));
+  hwInfo = hw || {};
+  normalizeConfig();
+
+  const activeIdx = config.modes.findIndex(m => m.id === hwInfo.activeModeId);
+  selectedModeIdx = activeIdx >= 0 ? activeIdx : 0;
+  selectedItemIdx = config.modes[selectedModeIdx]?.items?.length ? 0 : -1;
+  selectedSubIdx = -1;
+  selectedAbIdx = config.artboardTemplates.length ? 0 : -1;
+
+  renderHeader();
+  renderSettings();
+  renderAll();
+};
+
+window.__updateRuntimeStatus = function(hw) {
+  hwInfo = hw || hwInfo;
+  renderHeader();
+};
+
+window.__showToast = function(msg, isErr) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.className = "toast show" + (isErr ? " err" : "");
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => { el.className = "toast"; }, 2600);
+};
+
+function normalizeConfig() {
+  if (!config.modes) config.modes = [];
+  if (!config.artboardTemplates) config.artboardTemplates = [];
+  if (config.brushStepPoints == null) config.brushStepPoints = 6.5;
+  if (config.showControlStripTray == null) config.showControlStripTray = true;
+}
+
+function renderHeader() {
+  const escText = hwInfo.physicalEsc ? "Physical Esc" : "Software Esc";
+  const axText = hwInfo.accessibilityGranted ? "Accessibility OK" : "Perlu AX";
+  const affText = hwInfo.affinityRunning ? "Affinity Aktif" : "Affinity Tutup";
+  document.getElementById("hwPill").textContent = `${hwInfo.arch || "macOS"} • ${hwInfo.model || ""} • ${escText} • ${axText} • ${affText}`;
+  document.getElementById("presetsPathLbl").textContent = `File aktif: ${hwInfo.presetsPath || ""}`;
+}
+
+function switchTab(tab) {
+  activeTab = tab;
+  document.getElementById("tabBuilder").className = "subnav-btn" + (tab === "builder" ? " active" : "");
+  document.getElementById("tabArtboards").className = "subnav-btn teal" + (tab === "artboards" ? " active" : "");
+  document.getElementById("tabJson").className = "subnav-btn" + (tab === "json" ? " active" : "");
+  document.getElementById("tabSettings").className = "subnav-btn" + (tab === "settings" ? " active" : "");
+
+  document.getElementById("builderPane").style.display = tab === "builder" ? "grid" : "none";
+  document.getElementById("artboardsPane").style.display = tab === "artboards" ? "grid" : "none";
+  document.getElementById("jsonPane").style.display = tab === "json" ? "flex" : "none";
+  document.getElementById("settingsPane").style.display = tab === "settings" ? "block" : "none";
+
+  if (tab === "artboards") renderArtboardStudio();
+  if (tab === "json") refreshRawJsonFromConfig();
+}
+
+function renderAll() {
+  if (!config) return;
+  const totalControls = config.modes.reduce((acc, m) => acc + (m.items?.length || 0), 0);
+  document.getElementById("navStats").textContent = `${config.modes.length} Mode • ${totalControls} Kontrol • ${config.artboardTemplates.length} Artboard Template`;
+  renderPreview();
+  renderModeList();
+  renderItemList();
+  renderInspector();
+  if (activeTab === "artboards") renderArtboardStudio();
+}
+
+function estWidth(ctrl) {
+  if (ctrl.width) return ctrl.width;
+  switch (ctrl.kind) {
+    case "brushSizeSlider": case "fontSizeSlider": return 120;
+    case "opacitySlider": return 178;
+    case "flowSlider": return 148;
+    case "flowPopoverSlider": return 72;
+    case "popoverGroup": return ctrl.iconOnly ? 36 : 64;
+    case "segmentedGroup":
+      return (ctrl.subItems || []).reduce((s, sub) => {
+        if (sub.width) return s + sub.width;
+        const iconOnly = sub.iconOnly || !sub.title;
+        return s + (iconOnly ? 29 : Math.max(36, (sub.title || "").length * 7.2 + (sub.sfSymbol ? 24 : 12)));
+      }, 0) + 8;
+    case "button":
+      return (ctrl.iconOnly || !ctrl.title) ? 30 : Math.max(52, (ctrl.title || "").length * 7.5 + 24);
+    case "divider": return 8;
+    default: return 60;
+  }
+}
+
+function renderPreview() {
+  const wrap = document.getElementById("tbHardware");
+  wrap.innerHTML = "";
+  const isExpanded = config.placement === 1;
+  const maxWidth = isExpanded ? (hwInfo.physicalEsc ? 760 : 700) : (hwInfo.physicalEsc ? 440 : 382);
+
+  if (!hwInfo.physicalEsc && isExpanded) {
+    const esc = document.createElement("div");
+    esc.className = "tb-esc";
+    esc.textContent = "esc";
+    wrap.appendChild(esc);
+  }
+
+  const modesEl = document.createElement("div");
+  modesEl.className = "tb-modes";
+  config.modes.forEach((m, idx) => {
+    const tab = document.createElement("div");
+    tab.className = "tb-mode-tab" + (idx === selectedModeIdx ? " active" : "");
+    tab.textContent = m.title.slice(0, 4);
+    if (idx === selectedModeIdx) tab.style.background = m.accentHex || "#2563EB";
+    tab.onclick = () => selectMode(idx);
+    modesEl.appendChild(tab);
+  });
+  wrap.appendChild(modesEl);
+
+  const sp1 = document.createElement("div");
+  sp1.className = "tb-spacer";
+  wrap.appendChild(sp1);
+
+  const ctrlsEl = document.createElement("div");
+  ctrlsEl.className = "tb-controls";
+  const mode = config.modes[selectedModeIdx];
+  let used = 0;
+  let overflowCount = 0;
+
+  if (mode) {
+    mode.items.forEach((ctrl, idx) => {
+      const w = estWidth(ctrl);
+      if (used + w > maxWidth && used > 0) {
+        overflowCount++;
+        return;
+      }
+      used += w + 6;
+
+      if (ctrl.kind === "divider") {
+        const dv = document.createElement("div");
+        dv.className = "tb-divider";
+        dv.onclick = () => selectItem(idx);
+        ctrlsEl.appendChild(dv);
+      } else if (ctrl.kind === "brushSizeSlider" || ctrl.kind === "fontSizeSlider" || ctrl.kind === "opacitySlider" || ctrl.kind === "flowSlider") {
+        const sld = document.createElement("div");
+        sld.className = "tb-slider" + (idx === selectedItemIdx ? " selected" : "");
+        sld.style.width = w + "px";
+        sld.innerHTML = `<span style="font-weight:700;color:${mode.accentHex || '#3b82f6'}">${escapeHtml(ctrl.title || ctrl.kind)}</span><div class="tb-slider-track"><div class="tb-slider-knob"></div></div>`;
+        sld.onclick = () => selectItem(idx);
+        ctrlsEl.appendChild(sld);
+      } else if (ctrl.kind === "segmentedGroup") {
+        const seg = document.createElement("div");
+        seg.className = "tb-seg" + (idx === selectedItemIdx ? " selected" : "");
+        (ctrl.subItems || []).forEach(sub => {
+          const part = document.createElement("div");
+          part.className = "tb-seg-part";
+          part.textContent = sub.title || "•";
+          seg.appendChild(part);
+        });
+        seg.onclick = () => selectItem(idx);
+        ctrlsEl.appendChild(seg);
+      } else {
+        const btn = document.createElement("div");
+        btn.className = "tb-btn" + (idx === selectedItemIdx ? " selected" : "");
+        if (ctrl.tintHex) btn.style.background = ctrl.tintHex;
+        btn.textContent = (ctrl.iconOnly || !ctrl.title) ? (ctrl.sfSymbol ? "★" : "•") : ctrl.title + (ctrl.kind === "popoverGroup" ? " ▾" : "");
+        btn.onclick = () => selectItem(idx);
+        ctrlsEl.appendChild(btn);
+      }
+    });
+    if (overflowCount > 0) {
+      const ob = document.createElement("div");
+      ob.className = "tb-overflow-badge";
+      ob.textContent = `⋯ +${overflowCount}`;
+      ctrlsEl.appendChild(ob);
+    }
+  }
+  wrap.appendChild(ctrlsEl);
+
+  const sp2 = document.createElement("div");
+  sp2.className = "tb-spacer";
+  wrap.appendChild(sp2);
+
+  const utils = document.createElement("div");
+  utils.className = "tb-utils";
+  utils.innerHTML = `<div class="tb-util-btn">↩</div><div class="tb-util-btn">↪</div><div class="tb-util-btn">⌄</div>`;
+  wrap.appendChild(utils);
+
+  const overTxt = overflowCount > 0 ? ` (${overflowCount} masuk popover)` : " (Muat tanpa scroll)";
+  document.getElementById("widthInfo").textContent = `Layout: ${isExpanded ? "Full-Width Expanded" : "Standard"} • Terpakai ${Math.round(used)} / ${maxWidth} pt${overTxt}`;
+}
+
+function renderModeList() {
+  const el = document.getElementById("modeList");
+  el.innerHTML = "";
+  config.modes.forEach((m, idx) => {
+    const card = document.createElement("div");
+    card.className = "list-card" + (idx === selectedModeIdx ? " active" : "");
+    card.onclick = () => selectMode(idx);
+    card.innerHTML = `
+      <div class="card-left">
+        <div class="dot" style="background:${m.accentHex || '#3b82f6'}"></div>
+        <div>
+          <div class="card-title">${escapeHtml(m.title)}</div>
+          <div class="card-sub">${m.items.length} kontrol</div>
+        </div>
+      </div>
+      <div class="card-btns">
+        <button class="small" title="Naik" onclick="event.stopPropagation(); moveMode(${idx}, -1)">↑</button>
+        <button class="small" title="Turun" onclick="event.stopPropagation(); moveMode(${idx}, 1)">↓</button>
+        <button class="small" title="Duplikat mode" onclick="event.stopPropagation(); duplicateMode(${idx})">⎘</button>
+      </div>
+    `;
+    el.appendChild(card);
+  });
+}
+
+function renderItemList() {
+  const el = document.getElementById("itemList");
+  el.innerHTML = "";
+  const mode = config.modes[selectedModeIdx];
+  if (!mode) return;
+
+  mode.items.forEach((it, idx) => {
+    const card = document.createElement("div");
+    card.className = "list-card" + (idx === selectedItemIdx ? " active" : "");
+    card.onclick = () => selectItem(idx);
+    let subLabel = it.kind;
+    if (it.action?.type === "createArtboard" && it.action.artboard) {
+      const ab = it.action.artboard;
+      subLabel = `artboard • ${ab.slides > 1 ? ab.slides + '× ' : ''}${ab.width}×${ab.height}`;
+    } else if (it.action?.type === "sequence") {
+      subLabel = `sequence • ${(it.action.steps || []).length} step`;
+    } else if (it.subItems) {
+      subLabel = `${it.kind} (${it.subItems.length} sub)`;
+    }
+    card.innerHTML = `
+      <div class="card-left">
+        <div class="dot" style="background:${it.tintHex || '#4b5563'}"></div>
+        <div>
+          <div class="card-title">${escapeHtml(it.title || it.sfSymbol || it.kind)}</div>
+          <div class="card-sub">${escapeHtml(subLabel)}</div>
+        </div>
+      </div>
+      <div class="card-btns">
+        <button class="small" title="Naik" onclick="event.stopPropagation(); moveItem(${idx}, -1)">↑</button>
+        <button class="small" title="Turun" onclick="event.stopPropagation(); moveItem(${idx}, 1)">↓</button>
+        <button class="small" title="Duplikat kontrol" onclick="event.stopPropagation(); duplicateItem(${idx})">⎘</button>
+        <button class="small danger" title="Hapus" onclick="event.stopPropagation(); deleteItem(${idx})">✕</button>
+      </div>
+    `;
+    el.appendChild(card);
+  });
+}
+
+function renderInspector() {
+  const body = document.getElementById("inspectorBody");
+  const titleEl = document.getElementById("inspectorTitle");
+  body.innerHTML = "";
+
+  const mode = config.modes[selectedModeIdx];
+  if (!mode) {
+    titleEl.textContent = "Inspector";
+    return;
+  }
+
+  if (selectedItemIdx < 0 || !mode.items[selectedItemIdx]) {
+    titleEl.textContent = `Edit Mode: ${mode.title}`;
+    renderModeInspector(body, mode);
+    return;
+  }
+
+  const parentItem = mode.items[selectedItemIdx];
+  const editingSub = selectedSubIdx >= 0 && parentItem.subItems && parentItem.subItems[selectedSubIdx];
+  const target = editingSub ? parentItem.subItems[selectedSubIdx] : parentItem;
+
+  titleEl.innerHTML = editingSub
+    ? `<button class="small" onclick="selectedSubIdx=-1; renderInspector()">← ${escapeHtml(parentItem.title || parentItem.kind)}</button> Sub: ${escapeHtml(target.title || target.id)}`
+    : `Edit Kontrol: ${escapeHtml(target.title || target.kind)} <button class="small" style="margin-left:6px" onclick="selectedItemIdx=-1; renderAll()">Mode</button>`;
+
+  let html = "";
+
+  if (!editingSub) {
+    html += `
+      <div class="field">
+        <label>Jenis Kontrol</label>
+        <select onchange="updateTargetField('kind', this.value)">
+          <option value="button" ${target.kind==='button'?'selected':''}>Tombol Aksi (Button)</option>
+          <option value="brushSizeSlider" ${target.kind==='brushSizeSlider'?'selected':''}>Brush Size Jog Scrubber</option>
+          <option value="fontSizeSlider" ${target.kind==='fontSizeSlider'?'selected':''}>Font Size Jog Scrubber</option>
+          <option value="opacitySlider" ${target.kind==='opacitySlider'?'selected':''}>Opacity Slider (1–100%)</option>
+          <option value="flowPopoverSlider" ${target.kind==='flowPopoverSlider'?'selected':''}>Flow Popover Slider</option>
+          <option value="flowSlider" ${target.kind==='flowSlider'?'selected':''}>Flow Inline Slider</option>
+          <option value="segmentedGroup" ${target.kind==='segmentedGroup'?'selected':''}>Grup Segmen Compact (Segmented)</option>
+          <option value="popoverGroup" ${target.kind==='popoverGroup'?'selected':''}>Menu Popover (Buka Sub-tombol)</option>
+          <option value="divider" ${target.kind==='divider'?'selected':''}>Pemisah Garis (Divider)</option>
+        </select>
+      </div>
+    `;
+  }
+
+  html += `
+    <div class="row2">
+      <div class="field">
+        <label>Label / Teks</label>
+        <input type="text" value="${escapeAttr(target.title || '')}" oninput="updateTargetField('title', this.value)">
+      </div>
+      <div class="field">
+        <label>Lebar (px, kosong = auto)</label>
+        <input type="number" min="24" max="340" value="${target.width ?? ''}" oninput="updateTargetField('width', this.value ? Number(this.value) : null)">
+      </div>
+    </div>
+
+    <div class="row2">
+      <div class="field">
+        <label>SF Symbol Icon</label>
+        <input type="text" value="${escapeAttr(target.sfSymbol || '')}" oninput="updateTargetField('sfSymbol', this.value || null)">
+      </div>
+      <div class="field" style="justify-content:flex-end;">
+        <div class="check-row" style="margin-top:16px;">
+          <input id="chkIconOnly" type="checkbox" ${target.iconOnly ? 'checked' : ''} onchange="updateTargetField('iconOnly', this.checked)">
+          <label for="chkIconOnly" style="text-transform:none;letter-spacing:0;color:var(--text);">Ikon Saja</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Pilih Ikon Cepat</label>
+      <div class="symbol-grid">
+        ${QUICK_SYMBOLS.map(s => `<span class="sym-chip ${target.sfSymbol===s?'active':''}" onclick="updateTargetField('sfSymbol', '${s}')">${s}</span>`).join("")}
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Warna Tombol (opsional)</label>
+      <div class="color-row">
+        <span class="sym-chip ${!target.tintHex?'active':''}" onclick="updateTargetField('tintHex', null)">Default</span>
+        ${ACCENT_SWATCHES.map(c => `<div class="swatch ${target.tintHex===c?'active':''}" style="background:${c}" onclick="updateTargetField('tintHex', '${c}')"></div>`).join("")}
+        <input type="color" value="${escapeAttr(target.tintHex || '#3b82f6')}" title="Pilih warna bebas" onchange="updateTargetField('tintHex', this.value.toUpperCase())">
+      </div>
+    </div>
+  `;
+
+  if (target.kind === "button") {
+    if (!target.action) target.action = { type: "keystroke", key: "", modifiers: [], hudLabel: target.title || "Action" };
+    const act = target.action;
+    const menuText = (act.menuPaths || []).map(p => p.join(" > ")).join("\n");
+    const shortcutLabel = formatShortcut(act.key, act.modifiers);
+
+    html += `
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:8px;margin-bottom:8px;">
+        <div class="field" style="flex:1;margin-bottom:0;">
+          <label>Tipe Aksi</label>
+          <select onchange="updateActionField('type', this.value)">
+            <option value="keystroke" ${act.type==='keystroke'?'selected':''}>Keyboard Shortcut (CGEvent)</option>
+            <option value="menu" ${act.type==='menu'?'selected':''}>Klik Menu Affinity (Accessibility)</option>
+            <option value="menuOrKey" ${act.type==='menuOrKey'?'selected':''}>Menu Affinity + Fallback Shortcut</option>
+            <option value="createArtboard" ${act.type==='createArtboard'?'selected':''}>Buat Artboard Cepat (1-Tap Template)</option>
+            <option value="sequence" ${act.type==='sequence'?'selected':''}>Urutan Multi-Aksi (Macro / 1.618)</option>
+            <option value="url" ${act.type==='url'?'selected':''}>Buka URL / Scheme</option>
+            <option value="shellScript" ${act.type==='shellScript'?'selected':''}>Jalankan Shell Script / CLI</option>
+          </select>
+        </div>
+        <button class="teal" style="height:31px;" onclick="testSelectedAction()">▶ Tes di Affinity</button>
+      </div>
+    `;
+
+    if (act.type === "keystroke" || act.type === "menuOrKey") {
+      html += renderShortcutEditorHtml("main", act.key, act.modifiers, shortcutLabel);
+    }
+
+    if (act.type === "menu" || act.type === "menuOrKey") {
+      html += `
+        <div class="field">
+          <label>Jalur Menu Affinity (1 jalur per baris, pakai &gt;)</label>
+          <textarea placeholder="contoh:\nVector > Convert Object to Artboard\nWindow > Vector" oninput="updateMenuPaths(this.value)">${escapeHtml(menuText)}</textarea>
+        </div>
+        <div class="field">
+          <label>Judul Fallback (opsional, pisah koma)</label>
+          <input type="text" value="${escapeAttr((act.fallbackTitles || []).join(', '))}" oninput="updateActionField('fallbackTitles', this.value.split(',').map(s=>s.trim()).filter(Boolean))">
+        </div>
+      `;
+    }
+
+    if (act.type === "createArtboard") {
+      if (!act.artboard) act.artboard = { width: 1080, height: 1350, slides: 1, gap: 100, target: "currentDoc", carouselMode: "seamless" };
+      const ab = act.artboard;
+      html += `
+        <div class="ab-box">
+          <div class="field">
+            <label>Isi Cepat dari Template Artboard Tersimpan</label>
+            <select onchange="applyTemplateToAction(this.value)">
+              <option value="">-- Pilih Template --</option>
+              ${(config.artboardTemplates || []).map((t, ti) => `<option value="${ti}">${escapeHtml(t.name)} (${t.slides>1?t.slides+'× ':''}${t.width}×${t.height})</option>`).join("")}
+            </select>
+          </div>
+          <div class="row2">
+            <div class="field">
+              <label>Lebar per Slide (px)</label>
+              <input type="number" min="16" max="16000" value="${ab.width}" oninput="updateArtboardSpec('width', Number(this.value)||1080)">
+            </div>
+            <div class="field">
+              <label>Tinggi (px)</label>
+              <input type="number" min="16" max="16000" value="${ab.height}" oninput="updateArtboardSpec('height', Number(this.value)||1350)">
+            </div>
+          </div>
+          <div class="row2">
+            <div class="field">
+              <label>Jumlah Slide (1 = Single)</label>
+              <input type="number" min="1" max="12" value="${ab.slides ?? 1}" oninput="if(this.value!=='') updateArtboardSpec('slides', Math.max(1, Math.min(12, Number(this.value)||1)))" onchange="if(!this.value){this.value=1;updateArtboardSpec('slides',1);}">
+            </div>
+            <div class="field">
+              <label>Target Dokumen</label>
+              <select onchange="updateArtboardSpec('target', this.value)">
+                <option value="currentDoc" ${(ab.target||'currentDoc')==='currentDoc'?'selected':''}>Dokumen Aktif (Paste)</option>
+                <option value="newDoc" ${ab.target==='newDoc'?'selected':''}>Dokumen Baru (New Clipboard)</option>
+              </select>
+            </div>
+          </div>
+          ${(ab.slides || 1) > 1 ? `
+            <div class="row2">
+              <div class="field">
+                <label>Mode Carousel</label>
+                <select onchange="updateArtboardSpec('carouselMode', this.value)">
+                  <option value="seamless" ${(ab.carouselMode||'seamless')==='seamless'?'selected':''}>Seamless 1 Artboard Lebar (${ab.width * ab.slides}×${ab.height})</option>
+                  <option value="grid" ${ab.carouselMode==='grid'?'selected':''}>Grid ${ab.slides} Frame Terpisah (+Gap)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Jarak Antar Slide / Gap (px)</label>
+                <input type="number" min="0" max="2000" value="${ab.gap ?? 100}" oninput="updateArtboardSpec('gap', Math.max(0, Number(this.value)||0))">
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    if (act.type === "sequence") {
+      if (!act.steps) act.steps = [];
+      html += `
+        <div class="seq-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;">
+            <strong style="font-size:12px;">Urutan Step Makro (${act.steps.length})</strong>
+            <div style="display:flex;gap:4px;">
+              <button class="small" onclick="fillGoldenExample('up')">×1.618</button>
+              <button class="small" onclick="fillGoldenExample('dup')">Dup÷1.618</button>
+              <button class="small primary" onclick="addSequenceStep()">+ Step</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>Jeda Antar Step (ms)</label>
+            <input type="number" min="15" max="2000" value="${act.stepDelayMs ?? 45}" oninput="updateActionField('stepDelayMs', Math.max(15, Number(this.value)||45))">
+          </div>
+          ${act.steps.map((st, si) => renderSequenceStepHtml(st, si)).join("")}
+        </div>
+      `;
+    }
+
+    if (act.type === "url") {
+      html += `
+        <div class="field">
+          <label>URL Target</label>
+          <input type="text" value="${escapeAttr(act.url || '')}" oninput="updateActionField('url', this.value)">
+        </div>
+      `;
+    }
+
+    if (act.type === "shellScript") {
+      html += `
+        <div class="field">
+          <label>Shell Command (zsh)</label>
+          <textarea oninput="updateActionField('command', this.value)">${escapeHtml(act.command || '')}</textarea>
+        </div>
+      `;
+    }
+
+    html += `
+      <div class="field">
+        <label>Teks Notifikasi HUD</label>
+        <input type="text" value="${escapeAttr(act.hudLabel || '')}" oninput="updateActionField('hudLabel', this.value)">
+      </div>
+    `;
+  }
+
+  if (!editingSub && (target.kind === "segmentedGroup" || target.kind === "popoverGroup")) {
+    const subs = target.subItems || [];
+    html += `
+      <div class="subitems-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <strong style="font-size:12px;">Sub-Tombol di dalam Grup (${subs.length})</strong>
+          <button class="small primary" onclick="addSubItem()">+ Sub-Tombol</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:5px;">
+          ${subs.map((s, si) => `
+            <div class="list-card" onclick="selectedSubIdx=${si}; renderInspector()">
+              <div class="card-left">
+                <div class="card-title">${escapeHtml(s.title || s.sfSymbol || s.id)}</div>
+                <div class="card-sub">${escapeHtml(s.action?.hudLabel || s.action?.key || s.action?.type || '')}</div>
+              </div>
+              <div class="card-btns">
+                <button class="small" onclick="event.stopPropagation(); moveSub(${si}, -1)">↑</button>
+                <button class="small" onclick="event.stopPropagation(); moveSub(${si}, 1)">↓</button>
+                <button class="small danger" onclick="event.stopPropagation(); deleteSub(${si})">✕</button>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    `;
+  }
+
+  body.innerHTML = html;
+}
+
+function renderShortcutEditorHtml(targetKind, key, mods, shortcutLabel, stepIdx) {
+  const mSet = new Set(mods || []);
+  const isRec = shortcutCaptureTarget && ((targetKind === "main" && shortcutCaptureTarget.kind === "main") || (targetKind === "step" && shortcutCaptureTarget.stepIdx === stepIdx));
+  const recOnClick = targetKind === "main" ? `startShortcutCapture('main')` : `startShortcutCapture('step', ${stepIdx})`;
+  const modClick = (m) => targetKind === "main" ? `toggleMainModifier('${m}')` : `toggleStepModifier(${stepIdx}, '${m}')`;
+  const keyChange = targetKind === "main" ? `updateActionField('key', this.value.trim().toLowerCase())` : `updateStepField(${stepIdx}, 'key', this.value.trim().toLowerCase())`;
+
+  return `
+    <div class="field">
+      <label>Keyboard Shortcut</label>
+      <div class="shortcut-box">
+        <input type="text" readonly value="${escapeAttr(shortcutLabel || '(belum diatur)')}">
+        <button class="rec-btn ${isRec ? 'recording' : ''}" onclick="${recOnClick}">${isRec ? 'Tekan tombol...' : 'Rekam Shortcut'}</button>
+      </div>
+      <div class="mod-pills" style="align-items:center;">
+        ${[["cmd","⌘ Cmd"],["shift","⇧ Shift"],["opt","⌥ Opt"],["ctrl","⌃ Ctrl"]].map(([k,lbl]) =>
+          `<span class="mod-pill ${mSet.has(k)?'active':''}" onclick="${modClick(k)}">${lbl}</span>`
+        ).join("")}
+        <input type="text" style="width:74px;padding:3px 7px;font-size:11px;" placeholder="key" value="${escapeAttr(key || '')}" oninput="${keyChange}">
+      </div>
+    </div>
+  `;
+}
+
+function renderSequenceStepHtml(st, si) {
+  const label = formatShortcut(st.key, st.modifiers);
+  let inner = "";
+  if (st.type === "keystroke" || st.type === "menuOrKey") {
+    inner += renderShortcutEditorHtml("step", st.key, st.modifiers, label, si);
+  }
+  if (st.type === "menu" || st.type === "menuOrKey") {
+    const mTxt = (st.menuPaths || []).map(p => p.join(" > ")).join("\n");
+    inner += `
+      <div class="field" style="margin-bottom:6px;">
+        <label>Menu Affinity (pakai &gt;)</label>
+        <textarea style="min-height:46px;" oninput="updateStepMenuPaths(${si}, this.value)">${escapeHtml(mTxt)}</textarea>
+      </div>
+    `;
+  }
+  if (st.type === "createArtboard") {
+    const ab = st.artboard || { width: 1080, height: 1350, slides: 1, gap: 100, target: "currentDoc", carouselMode: "seamless" };
+    inner += `
+      <div class="row3">
+        <div class="field"><label>W (px)</label><input type="number" value="${ab.width}" oninput="updateStepArtboard(${si},'width',Number(this.value)||1080)"></div>
+        <div class="field"><label>H (px)</label><input type="number" value="${ab.height}" oninput="updateStepArtboard(${si},'height',Number(this.value)||1350)"></div>
+        <div class="field"><label>Slides</label><input type="number" value="${ab.slides||1}" oninput="updateStepArtboard(${si},'slides',Math.max(1,Number(this.value)||1))"></div>
+      </div>
+    `;
+  }
+  if (st.type === "url") {
+    inner += `<div class="field"><label>URL</label><input type="text" value="${escapeAttr(st.url||'')}" oninput="updateStepField(${si},'url',this.value)"></div>`;
+  }
+  if (st.type === "shellScript") {
+    inner += `<div class="field"><label>Shell</label><input type="text" value="${escapeAttr(st.command||'')}" oninput="updateStepField(${si},'command',this.value)"></div>`;
+  }
+
+  return `
+    <div class="seq-step">
+      <div class="seq-step-head">
+        <strong style="font-size:11px;color:#93c5fd;">Step #${si + 1}</strong>
+        <select style="max-width:165px;padding:3px 6px;font-size:11px;" onchange="updateStepField(${si},'type',this.value)">
+          <option value="keystroke" ${st.type==='keystroke'?'selected':''}>Keystroke</option>
+          <option value="menu" ${st.type==='menu'?'selected':''}>Menu Affinity</option>
+          <option value="menuOrKey" ${st.type==='menuOrKey'?'selected':''}>Menu / Key</option>
+          <option value="createArtboard" ${st.type==='createArtboard'?'selected':''}>Create Artboard</option>
+          <option value="url" ${st.type==='url'?'selected':''}>URL</option>
+          <option value="shellScript" ${st.type==='shellScript'?'selected':''}>Shell Script</option>
+        </select>
+        <div style="display:flex;gap:3px;">
+          <button class="small" onclick="moveSeqStep(${si},-1)">↑</button>
+          <button class="small" onclick="moveSeqStep(${si},1)">↓</button>
+          <button class="small danger" onclick="deleteSeqStep(${si})">✕</button>
+        </div>
+      </div>
+      ${inner}
+    </div>
+  `;
+}
+
+function renderModeInspector(body, mode) {
+  body.innerHTML = `
+    <div class="field">
+      <label>Nama Mode</label>
+      <input type="text" value="${escapeAttr(mode.title)}" oninput="config.modes[selectedModeIdx].title=this.value; renderPreview(); renderModeList();">
+    </div>
+    <div class="field">
+      <label>SF Symbol Icon Mode</label>
+      <input type="text" value="${escapeAttr(mode.sfSymbol)}" oninput="config.modes[selectedModeIdx].sfSymbol=this.value;">
+    </div>
+    <div class="field">
+      <label>Pilih Ikon Cepat</label>
+      <div class="symbol-grid">
+        ${QUICK_SYMBOLS.map(s => `<span class="sym-chip ${mode.sfSymbol===s?'active':''}" onclick="config.modes[selectedModeIdx].sfSymbol='${s}'; renderInspector();">${s}</span>`).join("")}
+      </div>
+    </div>
+    <div class="field">
+      <label>Warna Aksen Mode</label>
+      <div class="color-row">
+        ${ACCENT_SWATCHES.map(c => `<div class="swatch ${mode.accentHex===c?'active':''}" style="background:${c}" onclick="config.modes[selectedModeIdx].accentHex='${c}'; renderAll();"></div>`).join("")}
+        <input type="color" value="${escapeAttr(mode.accentHex || '#3b82f6')}" onchange="config.modes[selectedModeIdx].accentHex=this.value.toUpperCase(); renderAll();">
+      </div>
+    </div>
+    <div style="margin-top:12px;">
+      <button class="danger" onclick="deleteSelectedMode()">Hapus Mode Ini</button>
+    </div>
+  `;
+}
+
+/* ==================== Artboard Templates Studio ==================== */
+function renderArtboardStudio() {
+  renderArtboardGrid();
+  renderArtboardEditor();
+}
+
+function renderArtboardGrid() {
+  const gridEl = document.getElementById("artboardGrid");
+  const templates = config.artboardTemplates || [];
+
+  const grid = document.createElement("div");
+  grid.className = "ab-grid";
+  templates.forEach((tpl, idx) => {
+    const card = document.createElement("div");
+    card.className = "ab-card" + (idx === selectedAbIdx ? " active" : "");
+    card.onclick = () => { selectedAbIdx = idx; renderArtboardStudio(); };
+
+    const slides = Math.max(1, tpl.slides || 1);
+    const maxDim = Math.max(tpl.width, tpl.height, 1);
+    const boxH = Math.max(18, Math.round((tpl.height / maxDim) * 52));
+    const singleW = Math.max(14, Math.round((tpl.width / maxDim) * 52));
+    const countShown = Math.min(slides, 5);
+    const rects = Array.from({ length: countShown }).map(() => {
+      const wScale = slides > 3 ? 0.72 : 1;
+      const radius = (tpl.carouselMode === "seamless" && slides > 1) ? "1px" : "3px";
+      return `<div class="ab-rect-mini" style="width:${Math.round(singleW * wScale)}px;height:${Math.round(boxH * wScale)}px;border-radius:${radius};border-top:3px solid ${tpl.tintHex || '#0D9488'};"></div>`;
+    }).join("");
+    const previewGap = (tpl.carouselMode === "seamless" && slides > 1) ? 1 : 4;
+    const totalW = slides > 1 && (tpl.carouselMode || "seamless") === "seamless" ? tpl.width * slides : tpl.width;
+
+    card.innerHTML = `
+      <div class="ab-preview-stage" style="gap:${previewGap}px;">${rects}</div>
+      <div>
+        <div style="font-weight:700;font-size:12.5px;">${escapeHtml(tpl.name)}</div>
+        <div style="font-size:11px;color:var(--muted);">${slides > 1 ? `${slides}× ${tpl.width}×${tpl.height} px` : `${tpl.width} × ${tpl.height} px`} ${slides > 1 && (tpl.carouselMode||'seamless')==='seamless' ? `(Total ${totalW}px)` : ''}</div>
+      </div>
+      <div class="ab-badges">
+        <span class="badge">${escapeHtml(tpl.category || 'Custom')}</span>
+        <span class="badge ${tpl.target==='newDoc'?'blue':'teal'}">${tpl.target==='newDoc'?'New Doc':'Current Doc'}</span>
+        ${slides > 1 ? `<span class="badge">${tpl.carouselMode==='grid'?'Grid Frame':'Seamless'}</span>` : ''}
+      </div>
+      <div style="display:flex;gap:5px;margin-top:auto;">
+        <button class="small teal" style="flex:1;" onclick="event.stopPropagation(); runTemplateNow(${idx})">▶ Buat Sekarang</button>
+        <button class="small" onclick="event.stopPropagation(); mountTemplateToTouchBar(${idx})" title="Tambah ke mode Touch Bar aktif">+ Touch Bar</button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+
+  gridEl.innerHTML = "";
+  gridEl.appendChild(grid);
+}
+
+function renderArtboardEditor() {
+  const editorBody = document.getElementById("abEditorBody");
+  const templates = config.artboardTemplates || [];
+  const cur = templates[selectedAbIdx];
+  if (!cur) {
+    editorBody.innerHTML = `<div style="color:var(--muted);">Belum ada template. Klik "+ Template Baru" di atas.</div>`;
+    return;
+  }
+
+  editorBody.innerHTML = `
+    <div class="field">
+      <label>Isi Ukuran Instan (Preset Populer)</label>
+      <select onchange="applyAspectPresetToTemplate(this.value)">
+        <option value="">-- Pilih Preset Ukuran Cepat --</option>
+        ${ASPECT_PRESETS.map((p, pi) => `<option value="${pi}">${escapeHtml(p.label)}</option>`).join("")}
+      </select>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label>Nama Template</label>
+        <input type="text" value="${escapeAttr(cur.name)}" oninput="updateTemplateField('name', this.value)">
+      </div>
+      <div class="field">
+        <label>Kategori</label>
+        <input type="text" value="${escapeAttr(cur.category || '')}" oninput="updateTemplateField('category', this.value)">
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label>Lebar / Slide (px)</label>
+        <input type="number" min="16" max="16000" value="${cur.width}" oninput="if(this.value!=='') updateTemplateField('width', Math.max(16, Number(this.value)||1080))">
+      </div>
+      <div class="field">
+        <label>Tinggi (px)</label>
+        <input type="number" min="16" max="16000" value="${cur.height}" oninput="if(this.value!=='') updateTemplateField('height', Math.max(16, Number(this.value)||1350))">
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label>Jumlah Slide (1 = Single)</label>
+        <input type="number" min="1" max="12" value="${cur.slides || 1}" oninput="if(this.value!=='') updateTemplateField('slides', Math.max(1, Math.min(12, Number(this.value)||1)))">
+      </div>
+      <div class="field">
+        <label>Target Eksekusi</label>
+        <select onchange="updateTemplateField('target', this.value)">
+          <option value="currentDoc" ${(cur.target||'currentDoc')==='currentDoc'?'selected':''}>Dokumen Aktif (Paste Artboard)</option>
+          <option value="newDoc" ${cur.target==='newDoc'?'selected':''}>Dokumen Baru (New Clipboard)</option>
+        </select>
+      </div>
+    </div>
+    ${(cur.slides || 1) > 1 ? `
+      <div class="row2">
+        <div class="field">
+          <label>Tipe Carousel</label>
+          <select onchange="updateTemplateField('carouselMode', this.value)">
+            <option value="seamless" ${(cur.carouselMode||'seamless')==='seamless'?'selected':''}>Seamless 1 Artboard (${cur.width * cur.slides}×${cur.height})</option>
+            <option value="grid" ${cur.carouselMode==='grid'?'selected':''}>Grid ${cur.slides} Frame (+Gap)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Jarak / Gap (px)</label>
+          <input type="number" min="0" max="2000" value="${cur.gap ?? 100}" oninput="if(this.value!=='') updateTemplateField('gap', Math.max(0, Number(this.value)||0))">
+        </div>
+      </div>
+    ` : ''}
+    <div class="field">
+      <label>Warna &amp; Ikon Badge</label>
+      <div class="color-row">
+        ${ACCENT_SWATCHES.map(c => `<div class="swatch ${cur.tintHex===c?'active':''}" style="background:${c}" onclick="updateTemplateField('tintHex', '${c}')"></div>`).join("")}
+        <input type="color" value="${escapeAttr(cur.tintHex || '#0D9488')}" onchange="updateTemplateField('tintHex', this.value.toUpperCase())">
+      </div>
+    </div>
+    <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
+      <button class="teal" style="flex:1;" onclick="runTemplateNow(${selectedAbIdx})">▶ Buat di Affinity Sekarang</button>
+      <button class="primary" style="flex:1;" onclick="mountTemplateToTouchBar(${selectedAbIdx})">+ Pasang ke Touch Bar</button>
+    </div>
+    <div style="display:flex;gap:6px;margin-top:8px;">
+      <button class="small" onclick="duplicateArtboardTemplate(${selectedAbIdx})">⎘ Duplikat Template</button>
+      <button class="small danger" onclick="deleteArtboardTemplate(${selectedAbIdx})">✕ Hapus Template</button>
+    </div>
+    <div style="margin-top:12px;font-size:11px;color:var(--muted);line-height:1.45;">
+      Tip: Untuk dimensi pixel 1:1 tepat di "Dokumen Aktif", pastikan unit dokumen Affinity bertipe <b>Pixels (px)</b>. Untuk unit mm/inch (print), pilih <b>Dokumen Baru</b> atau gunakan Preset ukuran pixel 300 DPI.
+    </div>
+  `;
+}
+
+function addNewArtboardTemplate() {
+  config.artboardTemplates.push({
+    id: "tpl_" + Date.now(),
+    name: "Custom Size",
+    category: "Custom",
+    width: 1080,
+    height: 1350,
+    slides: 1,
+    gap: 100,
+    target: "currentDoc",
+    carouselMode: "seamless",
+    sfSymbol: "rectangle.badge.plus",
+    tintHex: "#0D9488"
+  });
+  selectedAbIdx = config.artboardTemplates.length - 1;
+  renderAll();
+}
+
+function duplicateArtboardTemplate(idx) {
+  const src = config.artboardTemplates[idx];
+  if (!src) return;
+  const copy = JSON.parse(JSON.stringify(src));
+  copy.id = "tpl_" + Date.now();
+  copy.name = src.name + " Copy";
+  config.artboardTemplates.splice(idx + 1, 0, copy);
+  selectedAbIdx = idx + 1;
+  renderAll();
+}
+
+function deleteArtboardTemplate(idx) {
+  config.artboardTemplates.splice(idx, 1);
+  selectedAbIdx = Math.min(idx, config.artboardTemplates.length - 1);
+  renderAll();
+}
+
+function updateTemplateField(field, value) {
+  const tpl = config.artboardTemplates[selectedAbIdx];
+  if (!tpl) return;
+  const hadMulti = (tpl.slides || 1) > 1;
+  tpl[field] = value;
+  const hasMulti = (tpl.slides || 1) > 1;
+  renderArtboardGrid();
+  if (field === "carouselMode" || field === "tintHex" || field === "target" || (field === "slides" && hadMulti !== hasMulti)) {
+    renderArtboardEditor();
+  }
+}
+
+function applyAspectPresetToTemplate(piStr) {
+  if (piStr === "") return;
+  const p = ASPECT_PRESETS[Number(piStr)];
+  const tpl = config.artboardTemplates[selectedAbIdx];
+  if (!p || !tpl) return;
+  tpl.name = p.name;
+  tpl.category = p.cat;
+  tpl.width = p.w;
+  tpl.height = p.h;
+  tpl.slides = p.slides;
+  tpl.gap = p.gap;
+  tpl.carouselMode = p.mode;
+  renderArtboardStudio();
+}
+
+function templateToAction(tpl) {
+  const slides = Math.max(1, tpl.slides || 1);
+  const hud = slides > 1
+    ? `${tpl.name} (${slides}× ${tpl.width}×${tpl.height})`
+    : `Artboard ${tpl.name} (${tpl.width}×${tpl.height})`;
+  return {
+    type: "createArtboard",
+    hudLabel: hud,
+    artboard: {
+      width: tpl.width,
+      height: tpl.height,
+      slides: slides,
+      gap: tpl.gap ?? 100,
+      target: tpl.target || "currentDoc",
+      carouselMode: tpl.carouselMode || "seamless"
+    }
+  };
+}
+
+function runTemplateNow(idx) {
+  const tpl = config.artboardTemplates[idx];
+  if (!tpl) return;
+  sendMsg({
+    action: "testAction",
+    actionJson: JSON.stringify(templateToAction(tpl)),
+    sfSymbol: tpl.sfSymbol || "rectangle.badge.plus"
+  });
+}
+
+function mountTemplateToTouchBar(idx) {
+  const tpl = config.artboardTemplates[idx];
+  if (!tpl) return;
+  const artModeIdx = config.modes.findIndex(m => m.id === "artboards");
+  const targetModeIdx = artModeIdx >= 0 ? artModeIdx : selectedModeIdx;
+  const mode = config.modes[targetModeIdx];
+  if (!mode) return;
+
+  const shortTitle = tpl.name.replace("IG Feed ", "").replace("IG Story / Reels ", "Story ").replace("Poster ", "").slice(0, 10);
+  const newCtrl = {
+    id: "ab_tpl_" + Date.now(),
+    kind: "button",
+    title: shortTitle,
+    sfSymbol: tpl.sfSymbol || "rectangle.badge.plus",
+    tintHex: tpl.tintHex || null,
+    action: templateToAction(tpl)
+  };
+  mode.items.push(newCtrl);
+  selectedModeIdx = targetModeIdx;
+  selectedItemIdx = mode.items.length - 1;
+  selectedSubIdx = -1;
+  renderAll();
+  window.__showToast(`"${shortTitle}" ditambahkan ke mode ${mode.title}! Klik Simpan & Terapkan.`, false);
+}
+
+/* ==================== Builder & Inspector Helpers ==================== */
+function selectMode(idx) {
+  selectedModeIdx = idx;
+  selectedItemIdx = config.modes[idx]?.items?.length ? 0 : -1;
+  selectedSubIdx = -1;
+  renderAll();
+  if (config.modes[idx]) sendMsg({ action: "previewMode", modeId: config.modes[idx].id });
+}
+
+function selectItem(idx) {
+  selectedItemIdx = idx;
+  selectedSubIdx = -1;
+  renderPreview();
+  renderItemList();
+  renderInspector();
+}
+
+function getEditingTarget() {
+  const mode = config.modes[selectedModeIdx];
+  if (!mode || selectedItemIdx < 0) return null;
+  const item = mode.items[selectedItemIdx];
+  if (selectedSubIdx >= 0 && item.subItems && item.subItems[selectedSubIdx]) {
+    return item.subItems[selectedSubIdx];
+  }
+  return item;
+}
+
+function updateTargetField(field, value) {
+  const t = getEditingTarget();
+  if (!t) return;
+  if (value === null) delete t[field];
+  else t[field] = value;
+
+  if (field === "kind") {
+    if ((value === "segmentedGroup" || value === "popoverGroup") && !t.subItems) t.subItems = [];
+    if (value === "button" && !t.action) t.action = { type: "keystroke", key: "", modifiers: [], hudLabel: t.title || "Action" };
+  }
+  renderPreview();
+  renderItemList();
+  if (["kind", "sfSymbol", "tintHex", "iconOnly"].includes(field)) renderInspector();
+}
+
+function updateActionField(field, value) {
+  const t = getEditingTarget();
+  if (!t) return;
+  if (!t.action) t.action = { type: "keystroke" };
+  t.action[field] = value;
+  if (field === "type") {
+    if (value === "createArtboard" && !t.action.artboard) {
+      t.action.artboard = { width: 1080, height: 1350, slides: 1, gap: 100, target: "currentDoc", carouselMode: "seamless" };
+    }
+    if (value === "sequence" && !t.action.steps) {
+      t.action.steps = [{ type: "keystroke", key: ".", modifiers: ["cmd", "shift"] }];
+      t.action.stepDelayMs = t.action.stepDelayMs ?? 45;
+    }
+    renderItemList();
+    renderInspector();
+  }
+}
+
+function updateArtboardSpec(field, value) {
+  const t = getEditingTarget();
+  if (!t || !t.action) return;
+  if (!t.action.artboard) t.action.artboard = { width: 1080, height: 1350, slides: 1, gap: 100, target: "currentDoc", carouselMode: "seamless" };
+  const hadMulti = (t.action.artboard.slides || 1) > 1;
+  t.action.artboard[field] = value;
+  const hasMulti = (t.action.artboard.slides || 1) > 1;
+  renderItemList();
+  if (field === "carouselMode" || (field === "slides" && hadMulti !== hasMulti)) renderInspector();
+}
+
+function applyTemplateToAction(tiStr) {
+  if (tiStr === "") return;
+  const tpl = (config.artboardTemplates || [])[Number(tiStr)];
+  const t = getEditingTarget();
+  if (!tpl || !t || !t.action) return;
+  t.action = templateToAction(tpl);
+  if (!t.title || t.title === "Custom") t.title = tpl.name.slice(0, 10);
+  renderAll();
+}
+
+function updateMenuPaths(raw) {
+  const paths = raw.split("\n").map(line => line.split(">").map(s => s.trim()).filter(Boolean)).filter(arr => arr.length > 0);
+  updateActionField("menuPaths", paths);
+}
+
+function toggleMainModifier(mod) {
+  const t = getEditingTarget();
+  if (!t || !t.action) return;
+  const set = new Set(t.action.modifiers || []);
+  if (set.has(mod)) set.delete(mod); else set.add(mod);
+  t.action.modifiers = Array.from(set);
+  renderInspector();
+}
+
+function addSequenceStep() {
+  const t = getEditingTarget();
+  if (!t || !t.action) return;
+  if (!t.action.steps) t.action.steps = [];
+  t.action.steps.push({ type: "keystroke", key: "v", modifiers: [] });
+  renderItemList();
+  renderInspector();
+}
+
+function moveSeqStep(idx, delta) {
+  const steps = getEditingTarget()?.action?.steps;
+  if (!steps) return;
+  const target = idx + delta;
+  if (target < 0 || target >= steps.length) return;
+  const [s] = steps.splice(idx, 1);
+  steps.splice(target, 0, s);
+  renderInspector();
+}
+
+function deleteSeqStep(idx) {
+  const steps = getEditingTarget()?.action?.steps;
+  if (!steps) return;
+  steps.splice(idx, 1);
+  renderItemList();
+  renderInspector();
+}
+
+function updateStepField(idx, field, value) {
+  const steps = getEditingTarget()?.action?.steps;
+  if (!steps || !steps[idx]) return;
+  steps[idx][field] = value;
+  if (field === "type") renderInspector();
+}
+
+function toggleStepModifier(idx, mod) {
+  const st = getEditingTarget()?.action?.steps?.[idx];
+  if (!st) return;
+  const set = new Set(st.modifiers || []);
+  if (set.has(mod)) set.delete(mod); else set.add(mod);
+  st.modifiers = Array.from(set);
+  renderInspector();
+}
+
+function updateStepMenuPaths(idx, raw) {
+  const paths = raw.split("\n").map(line => line.split(">").map(s => s.trim()).filter(Boolean)).filter(arr => arr.length > 0);
+  updateStepField(idx, "menuPaths", paths);
+}
+
+function updateStepArtboard(idx, field, value) {
+  const st = getEditingTarget()?.action?.steps?.[idx];
+  if (!st) return;
+  if (!st.artboard) st.artboard = { width: 1080, height: 1350, slides: 1, gap: 100, target: "currentDoc", carouselMode: "seamless" };
+  st.artboard[field] = value;
+}
+
+function fillGoldenExample(which) {
+  const t = getEditingTarget();
+  if (!t || !t.action) return;
+  if (which === "up") {
+    t.action.stepDelayMs = 30;
+    t.action.steps = [
+      { type: "keystroke", key: ".", modifiers: ["cmd", "shift"] },
+      { type: "keystroke", key: ".", modifiers: ["cmd", "shift"] },
+      { type: "keystroke", key: ".", modifiers: ["cmd", "shift"] }
+    ];
+    t.action.hudLabel = t.action.hudLabel || "Font × 1.618";
+  } else {
+    t.action.stepDelayMs = 65;
+    t.action.steps = [
+      { type: "keystroke", key: "j", modifiers: ["cmd"] },
+      { type: "keystroke", key: ",", modifiers: ["cmd", "shift"] },
+      { type: "keystroke", key: ",", modifiers: ["cmd", "shift"] },
+      { type: "keystroke", key: ",", modifiers: ["cmd", "shift"] }
+    ];
+    t.action.hudLabel = t.action.hudLabel || "Duplikat Font ÷ 1.618";
+  }
+  renderAll();
+}
+
+function testSelectedAction() {
+  const t = getEditingTarget();
+  if (!t || !t.action) return;
+  sendMsg({ action: "testAction", actionJson: JSON.stringify(t.action), sfSymbol: t.sfSymbol || null });
+}
+
+function startShortcutCapture(kind, stepIdx) {
+  shortcutCaptureTarget = { kind, stepIdx };
+  renderInspector();
+}
+
+window.addEventListener("keydown", function(e) {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s" && !shortcutCaptureTarget) {
+    e.preventDefault();
+    saveAndApply();
+    return;
+  }
+  if (!shortcutCaptureTarget) return;
+  e.preventDefault();
+  e.stopPropagation();
+
+  if (e.key === "Escape") {
+    shortcutCaptureTarget = null;
+    renderInspector();
+    return;
+  }
+  if (["Meta", "Shift", "Alt", "Control"].includes(e.key)) return;
+
+  const mods = [];
+  if (e.metaKey) mods.push("cmd");
+  if (e.shiftKey) mods.push("shift");
+  if (e.altKey) mods.push("opt");
+  if (e.ctrlKey) mods.push("ctrl");
+
+  let key = e.key.toLowerCase();
+  if (key === " ") key = "space";
+  if (key === "arrowleft") key = "left";
+  if (key === "arrowright") key = "right";
+  if (key === "arrowup") key = "up";
+  if (key === "arrowdown") key = "down";
+
+  const t = getEditingTarget();
+  if (t) {
+    if (shortcutCaptureTarget.kind === "main") {
+      if (!t.action) t.action = { type: "keystroke" };
+      t.action.key = key;
+      t.action.modifiers = mods;
+    } else if (shortcutCaptureTarget.kind === "step") {
+      const st = t.action?.steps?.[shortcutCaptureTarget.stepIdx];
+      if (st) { st.key = key; st.modifiers = mods; }
+    }
+  }
+  shortcutCaptureTarget = null;
+  renderInspector();
+});
+
+function formatShortcut(key, mods) {
+  if (!key) return "";
+  const map = { cmd: "⌘", shift: "⇧", opt: "⌥", ctrl: "⌃" };
+  return (mods || []).map(m => map[m] || m).join("") + key.toUpperCase();
+}
+
+function addMode() {
+  const n = config.modes.length + 1;
+  config.modes.push({ id: "custom_" + Date.now(), title: "Mode " + n, sfSymbol: "star", accentHex: "#0D9488", items: [] });
+  selectMode(config.modes.length - 1);
+  selectedItemIdx = -1;
+  renderAll();
+}
+
+function duplicateMode(idx) {
+  const src = config.modes[idx];
+  if (!src) return;
+  const copy = JSON.parse(JSON.stringify(src));
+  copy.id = "mode_" + Date.now();
+  copy.title = src.title + " Copy";
+  config.modes.splice(idx + 1, 0, copy);
+  selectMode(idx + 1);
+}
+
+function deleteSelectedMode() {
+  if (config.modes.length <= 1) {
+    window.__showToast("Minimal harus ada 1 mode Touch Bar", true);
+    return;
+  }
+  config.modes.splice(selectedModeIdx, 1);
+  selectedModeIdx = Math.max(0, selectedModeIdx - 1);
+  selectedItemIdx = -1;
+  renderAll();
+}
+
+function moveMode(idx, delta) {
+  const target = idx + delta;
+  if (target < 0 || target >= config.modes.length) return;
+  const [m] = config.modes.splice(idx, 1);
+  config.modes.splice(target, 0, m);
+  selectedModeIdx = target;
+  renderAll();
+}
+
+function addBlankItem() {
+  const mode = config.modes[selectedModeIdx];
+  if (!mode) return;
+  mode.items.push({
+    id: "btn_" + Date.now(),
+    kind: "button",
+    title: "Custom",
+    sfSymbol: "star",
+    action: { type: "keystroke", key: "v", modifiers: [], hudLabel: "Custom Action" }
+  });
+  selectItem(mode.items.length - 1);
+}
+
+function addDividerItem() {
+  const mode = config.modes[selectedModeIdx];
+  if (!mode) return;
+  mode.items.push({ id: "div_" + Date.now(), kind: "divider", title: "|", width: 8 });
+  selectItem(mode.items.length - 1);
+}
+
+function duplicateItem(idx) {
+  const items = config.modes[selectedModeIdx]?.items;
+  if (!items || !items[idx]) return;
+  const copy = JSON.parse(JSON.stringify(items[idx]));
+  copy.id = "copy_" + Date.now();
+  if (copy.title) copy.title = copy.title + "+";
+  items.splice(idx + 1, 0, copy);
+  selectItem(idx + 1);
+}
+
+function moveItem(idx, delta) {
+  const items = config.modes[selectedModeIdx].items;
+  const target = idx + delta;
+  if (target < 0 || target >= items.length) return;
+  const [it] = items.splice(idx, 1);
+  items.splice(target, 0, it);
+  selectItem(target);
+}
+
+function deleteItem(idx) {
+  const items = config.modes[selectedModeIdx].items;
+  items.splice(idx, 1);
+  selectedItemIdx = Math.min(idx, items.length - 1);
+  selectedSubIdx = -1;
+  renderAll();
+}
+
+function addSubItem() {
+  const parent = config.modes[selectedModeIdx].items[selectedItemIdx];
+  if (!parent.subItems) parent.subItems = [];
+  parent.subItems.push({
+    id: "sub_" + Date.now(),
+    kind: "button",
+    title: "Sub",
+    sfSymbol: "star",
+    action: { type: "keystroke", key: "v", modifiers: [], hudLabel: "Sub Action" }
+  });
+  selectedSubIdx = parent.subItems.length - 1;
+  renderPreview();
+  renderInspector();
+}
+
+function moveSub(idx, delta) {
+  const subs = config.modes[selectedModeIdx].items[selectedItemIdx].subItems;
+  const target = idx + delta;
+  if (target < 0 || target >= subs.length) return;
+  const [s] = subs.splice(idx, 1);
+  subs.splice(target, 0, s);
+  renderPreview();
+  renderInspector();
+}
+
+function deleteSub(idx) {
+  const subs = config.modes[selectedModeIdx].items[selectedItemIdx].subItems;
+  subs.splice(idx, 1);
+  selectedSubIdx = -1;
+  renderPreview();
+  renderInspector();
+}
+
+function openCatalog() {
+  document.getElementById("catalogSearch").value = "";
+  renderCatalogItems();
+  document.getElementById("catalogModal").style.display = "flex";
+}
+
+function renderCatalogItems() {
+  const grid = document.getElementById("catalogGrid");
+  const q = (document.getElementById("catalogSearch")?.value || "").toLowerCase().trim();
+  grid.innerHTML = "";
+  CATALOG.forEach((entry, idx) => {
+    if (q && !entry.title.toLowerCase().includes(q) && !entry.group.toLowerCase().includes(q)) return;
+    const div = document.createElement("div");
+    div.className = "cat-item";
+    div.innerHTML = `<div><div style="font-weight:600">${escapeHtml(entry.title)}</div><div style="font-size:10.5px;color:var(--muted)">${escapeHtml(entry.group)} • ${escapeHtml(entry.kind)}</div></div><span style="color:var(--accent);font-weight:700;">+</span>`;
+    div.onclick = () => {
+      const mode = config.modes[selectedModeIdx];
+      if (!mode) return;
+      mode.items.push({
+        id: "cat_" + Date.now() + "_" + idx,
+        kind: entry.kind,
+        title: entry.btnTitle || entry.title,
+        sfSymbol: entry.sfSymbol || null,
+        width: entry.width || null,
+        tintHex: entry.tintHex || null,
+        action: entry.action ? JSON.parse(JSON.stringify(entry.action)) : null
+      });
+      closeCatalog();
+      selectItem(mode.items.length - 1);
+    };
+    grid.appendChild(div);
+  });
+}
+
+function closeCatalog() {
+  document.getElementById("catalogModal").style.display = "none";
+}
+
+/* ==================== Raw JSON Studio ==================== */
+function refreshRawJsonFromConfig() {
+  if (!config) return;
+  document.getElementById("rawJsonEditor").value = JSON.stringify(config, null, 2);
+}
+
+function formatRawJson() {
+  try {
+    const parsed = JSON.parse(document.getElementById("rawJsonEditor").value);
+    document.getElementById("rawJsonEditor").value = JSON.stringify(parsed, null, 2);
+    window.__showToast("JSON valid & diformat rapi!", false);
+  } catch (e) {
+    window.__showToast("JSON tidak valid: " + e.message, true);
+  }
+}
+
+function applyRawJson() {
+  try {
+    const parsed = JSON.parse(document.getElementById("rawJsonEditor").value);
+    if (!parsed || !Array.isArray(parsed.modes) || parsed.modes.length === 0) {
+      window.__showToast("Minimal harus memiliki array 'modes'", true);
+      return;
+    }
+    config = parsed;
+    normalizeConfig();
+    selectedModeIdx = Math.min(selectedModeIdx, config.modes.length - 1);
+    selectedItemIdx = config.modes[selectedModeIdx]?.items?.length ? 0 : -1;
+    selectedSubIdx = -1;
+    selectedAbIdx = config.artboardTemplates.length ? 0 : -1;
+    renderSettings();
+    renderAll();
+    saveAndApply();
+  } catch (e) {
+    window.__showToast("Syntax JSON error: " + e.message, true);
+  }
+}
+
+/* ==================== Settings & Save ==================== */
+function renderSettings() {
+  if (!config) return;
+  document.getElementById("cfgPlacement").value = String(config.placement || 0);
+  document.getElementById("cfgBrushStep").value = String(config.brushStepPoints ?? 6.5);
+  document.getElementById("brushStepLbl").textContent = String(config.brushStepPoints ?? 6.5);
+  document.getElementById("cfgShowHUD").checked = !!config.showHUD;
+  document.getElementById("cfgShowTray").checked = config.showControlStripTray !== false;
+  document.getElementById("cfgTextHotkeys").checked = config.enableTextHotkeys !== false;
+
+  const knownIds = new Set(KNOWN_BUNDLES.map(b => b.id));
+  const currentSet = new Set(config.targetBundleIds || []);
+  const checksEl = document.getElementById("bundleChecks");
+  checksEl.innerHTML = "";
+  KNOWN_BUNDLES.forEach(b => {
+    const row = document.createElement("div");
+    row.className = "check-row";
+    const id = "chk_" + b.id.replace(/\./g, "_");
+    row.innerHTML = `<input id="${id}" type="checkbox" ${currentSet.has(b.id)?'checked':''} onchange="updateGlobalSettings()"><label for="${id}">${escapeHtml(b.label)} <span style="color:var(--muted)">(${b.id})</span></label>`;
+    checksEl.appendChild(row);
+  });
+
+  const extra = (config.targetBundleIds || []).filter(id => !knownIds.has(id));
+  document.getElementById("cfgExtraBundles").value = extra.join(", ");
+}
+
+function updateGlobalSettings() {
+  config.placement = Number(document.getElementById("cfgPlacement").value);
+  config.brushStepPoints = Number(document.getElementById("cfgBrushStep").value);
+  document.getElementById("brushStepLbl").textContent = String(config.brushStepPoints);
+  config.showHUD = document.getElementById("cfgShowHUD").checked;
+  config.showControlStripTray = document.getElementById("cfgShowTray").checked;
+  config.enableTextHotkeys = document.getElementById("cfgTextHotkeys").checked;
+
+  const selected = [];
+  KNOWN_BUNDLES.forEach(b => {
+    const el = document.getElementById("chk_" + b.id.replace(/\./g, "_"));
+    if (el && el.checked) selected.push(b.id);
+  });
+  const extras = document.getElementById("cfgExtraBundles").value.split(",").map(s => s.trim()).filter(Boolean);
+  config.targetBundleIds = Array.from(new Set([...selected, ...extras]));
+  renderPreview();
+}
+
+function saveAndApply() {
+  sendMsg({ action: "saveConfig", configJson: JSON.stringify(config) });
+}
+
+function escapeHtml(str) {
+  return String(str || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+function escapeAttr(str) {
+  return escapeHtml(str);
+}
+</script>
+</body>
+</html>

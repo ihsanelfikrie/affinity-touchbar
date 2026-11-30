@@ -1,0 +1,25 @@
+name: Build Universal Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build Universal Binary (Intel 10.15+ & Apple Silicon 11.0+)
+        run: |
+          chmod +x build.sh
+          ./build.sh --zip
+
+      - name: Upload Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AffinityTouchBar-Universal-macOS
+          path: build/AffinityTouchBar-Universal-macOS.zip

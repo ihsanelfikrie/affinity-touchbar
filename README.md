@@ -1,0 +1,58 @@
+# AffinityTouchBar
+
+Open-source macOS Touch Bar companion for **Affinity** (Affinity v3 by Canva + Affinity Designer / Photo / Publisher v1 & v2), built natively in Swift as a **Universal Binary (`arm64` + `x86_64`)** for **all Touch Bar MacBook Pro models** (2016–2020 Intel & Apple Silicon M1/M2).
+
+![macOS](https://img.shields.io/badge/macOS-Universal-black) ![Architecture](https://img.shields.io/badge/Arch-arm64%20%2B%20x86__64-blue) ![License](https://img.shields.io/badge/License-MIT-green)
+
+## Why This Exists
+
+Adobe Photoshop shipped contextual Touch Bar sliders for brush size, opacity, and layer properties, while modern **Affinity (`com.canva.affinity`)** has no customizable Touch Bar studio controls, brush sliders, boolean actions, or preset bars. **AffinityTouchBar** bridges that gap as a lightweight menu bar helper that automatically activates when Affinity is frontmost and restores your normal Touch Bar as soon as you switch apps.
+
+## Features
+
+- **Visual Dashboard & Touch Bar Customizer (`Cmd + ,`)**:
+  - Live interactive Touch Bar preview strip inside the app (clickable controls, width budget meter for both Software-Esc & Physical-Esc MacBooks).
+  - **Dashboard Builder**: Add, duplicate, reorder, and color-code Modes (`Studios`, `Artboard`, `Brush`, `Vector`, `Text`, `Color`, `Macro`, or custom modes) and controls.
+  - **Visual Sequence Macro Builder**: Edit multi-step actions visually with custom delays, reorder steps, and one-click Golden Ratio (`1.618`) examples.
+  - **Built-in Affinity Action Catalog**: Pick from 32+ ready-made Affinity actions, Artboard templates, sliders, studio switches, and adjustments.
+  - **Raw JSON Studio**: Edit, format, validate, and apply full JSON configuration directly inside the app alongside Import / Export JSON.
+  - **Test Live from Dashboard**: Test any action or Artboard template immediately against the running Affinity app.
+- **1-Tap Fast Artboard & Carousel Creator**:
+  - Dedicated **Artboard** mode on Touch Bar (`4:5`, `9:16`, `1:1`, `3×Car`, `All ▾`, `→AB`, `New…`) + **Artboard Templates** studio tab in the Dashboard.
+  - Create reusable single artboards (`IG Feed 4:5 1080×1350`, `Story 9:16`, `Square 1:1`, `YouTube 16:9`, `Print A4`, or custom `W × H`), **Seamless Carousels** (`3240×1350`), and **Multi-Frame Carousel Grids**, targeting either the active document or a new clipboard document.
+- **Compatible Across All Touch Bar MacBooks**:
+  - **Intel 2016–2019 (Software Esc)** & **Intel 2019 16" / 2020 13" / Apple Silicon M1 & M2 (Physical Esc)**: Automatically adjusts layout width for models with software `Esc`, and offers both **Standard (`placement = 0`)** and **Full-Width Expanded (`placement = 1`)** layouts (automatically adding a compact `esc` key on software-Esc models in expanded mode).
+  - **macOS 10.15 Catalina through macOS 27+**: SF Symbols use `@available(macOS 11.0, *)` with clean text fallbacks on Catalina, plus legacy `presentSystemModalFunctionBar` fallback in [TouchBarBridge.swift](Sources/TouchBarBridge.swift).
+- **Smooth Brush & Typography Controls**:
+  - Direct-touch infinite **Brush Size** jog scrubber (`[` / `]`, customizable sensitivity) with zero `NSScrollView` jitter.
+  - Buffer-safe **1–100% Opacity** slider (`120ms` debounce + 2-digit keystroke burst) so exact percentages (`37%`, `65%`, `100%`) land accurately in Affinity.
+  - Direct-touch **Font Size** jog scrubber (`Cmd+Shift+,/.`, tap edges for ±1pt precise steps) + **Golden Ratio (`1.618`)** Touch Bar & Affinity-only global shortcuts (`Ctrl+Opt+↑` = `×1.618`, `Ctrl+Opt+↓` = `÷1.618`, `Ctrl+Opt+D` = Duplicate + `÷1.618`, `Ctrl+Opt+←/→` = Font step).
+  - Exact decimal `1.618` Affinity v3 JS scripts also bundled in [AffinityScripts/](AffinityScripts).
+- **On-Screen Mini HUD & Auto-Sleep Recovery**: Subtle translucent confirmation pill and automatic Touch Bar restoration after Mac sleep/wake.
+
+## Requirements
+
+- Any MacBook Pro with Touch Bar (Intel 2016–2020 or Apple Silicon M1/M2 13-inch)
+- **Accessibility Permission** (`System Settings -> Privacy & Security -> Accessibility`) so keystrokes (`CGEvent`) and Affinity menu triggers (`AXUIElement`) work reliably.
+
+> **Note on Distribution & Rebuilding Locally**:
+> - Because macOS restricts global Touch Bar rendering to private AppKit/`DFRFoundation` APIs (same as MTMR and Pock), this app is non-sandboxed and distributed outside the Mac App Store.
+> - Local builds use ad-hoc signing (`codesign --sign -`) unless `SIGN_IDENTITY="Your Certificate Name"` is set. When an ad-hoc build is recompiled, macOS TCC binds the previous Accessibility toggle to the old binary hash (`CDHash`). If the app asks for Accessibility again after rebuilding, select **AffinityTouchBar** in *System Settings -> Privacy & Security -> Accessibility*, click **-** (remove), then click **+** to re-add `AffinityTouchBar.app` and restart the app.
+> - **Toolchain Note**: Building on GitHub Actions (`macos-15` Xcode) targets `x86_64` down to `macOS 10.15` and `arm64` down to `11.0`. Building locally with newer Apple Command Line Tools that omit `x86_64` static compatibility libs automatically sets the `x86_64` slice to `13.0` and `arm64` to `11.0`.
+
+## Build From Source (No Full Xcode Required)
+
+```bash
+chmod +x build.sh
+./build.sh --run
+```
+
+To build a shareable Universal `.zip`:
+
+```bash
+./build.sh --zip
+```
+
+## Credits & License
+
+Created by **Muhammad Nur Ihsan** (`@ihsanelfikrie_`). Released under the [MIT License](LICENSE).

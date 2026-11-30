@@ -1,0 +1,1336 @@
+{
+  "version": 6,
+  "targetBundleIds": [
+    "com.canva.affinity",
+    "com.seriflabs.affinitydesigner",
+    "com.seriflabs.affinitydesigner2",
+    "com.seriflabs.affinityphoto",
+    "com.seriflabs.affinityphoto2",
+    "com.seriflabs.affinitypublisher",
+    "com.seriflabs.affinitypublisher2"
+  ],
+  "showHUD": true,
+  "placement": 0,
+  "brushStepPoints": 6.5,
+  "showControlStripTray": true,
+  "enableTextHotkeys": true,
+  "artboardTemplates": [
+    {
+      "id": "tpl_ig_feed_45",
+      "name": "IG Feed 4:5",
+      "category": "Social",
+      "width": 1080,
+      "height": 1350,
+      "slides": 1,
+      "gap": 100,
+      "target": "currentDoc",
+      "carouselMode": "seamless",
+      "sfSymbol": "rectangle.portrait",
+      "tintHex": "#DB2777"
+    },
+    {
+      "id": "tpl_ig_story",
+      "name": "IG Story / Reels 9:16",
+      "category": "Social",
+      "width": 1080,
+      "height": 1920,
+      "slides": 1,
+      "gap": 100,
+      "target": "currentDoc",
+      "carouselMode": "seamless",
+      "sfSymbol": "iphone",
+      "tintHex": "#7C3AED"
+    },
+    {
+      "id": "tpl_ig_square",
+      "name": "IG Square 1:1",
+      "category": "Social",
+      "width": 1080,
+      "height": 1080,
+      "slides": 1,
+      "gap": 100,
+      "target": "currentDoc",
+      "carouselMode": "seamless",
+      "sfSymbol": "square",
+      "tintHex": "#2563EB"
+    },
+    {
+      "id": "tpl_carousel_3x",
+      "name": "Carousel 3x (4:5 Seamless)",
+      "category": "Carousel",
+      "width": 1080,
+      "height": 1350,
+      "slides": 3,
+      "gap": 100,
+      "target": "currentDoc",
+      "carouselMode": "seamless",
+      "sfSymbol": "rectangle.3.group",
+      "tintHex": "#0D9488"
+    },
+    {
+      "id": "tpl_carousel_5x",
+      "name": "Carousel 5x (4:5 Grid)",
+      "category": "Carousel",
+      "width": 1080,
+      "height": 1350,
+      "slides": 5,
+      "gap": 120,
+      "target": "newDoc",
+      "carouselMode": "grid",
+      "sfSymbol": "square.grid.3x2",
+      "tintHex": "#D97706"
+    },
+    {
+      "id": "tpl_youtube_16_9",
+      "name": "YouTube / Slide 16:9",
+      "category": "Video & Presentation",
+      "width": 1920,
+      "height": 1080,
+      "slides": 1,
+      "gap": 100,
+      "target": "newDoc",
+      "carouselMode": "seamless",
+      "sfSymbol": "play.rectangle",
+      "tintHex": "#DC2626"
+    },
+    {
+      "id": "tpl_a4_portrait",
+      "name": "Poster A4 Portrait (300 DPI px)",
+      "category": "Print",
+      "width": 2480,
+      "height": 3508,
+      "slides": 1,
+      "gap": 100,
+      "target": "newDoc",
+      "carouselMode": "seamless",
+      "sfSymbol": "doc.plaintext",
+      "tintHex": "#0284C7"
+    }
+  ],
+  "modes": [
+    {
+      "id": "studios",
+      "title": "Studios",
+      "sfSymbol": "square.grid.2x2",
+      "accentHex": "#2563EB",
+      "items": [
+        {
+          "id": "main_studios_group",
+          "kind": "segmentedGroup",
+          "title": "Studios",
+          "subItems": [
+            {
+              "id": "studio_vector",
+              "kind": "button",
+              "title": "Vec",
+              "sfSymbol": "pentagon",
+              "action": {
+                "type": "menu",
+                "menuPaths": [["Window", "Vector"], ["Affinity", "Studios", "Vector"], ["Studios", "Vector"]],
+                "fallbackTitles": ["Vector", "Designer Persona"],
+                "hudLabel": "Studio: Vector"
+              }
+            },
+            {
+              "id": "studio_pixel",
+              "kind": "button",
+              "title": "Pix",
+              "sfSymbol": "paintbrush.pointed",
+              "action": {
+                "type": "menu",
+                "menuPaths": [["Window", "Pixel"], ["Affinity", "Studios", "Pixel"], ["Studios", "Pixel"]],
+                "fallbackTitles": ["Pixel", "Pixel Persona"],
+                "hudLabel": "Studio: Pixel"
+              }
+            },
+            {
+              "id": "studio_layout",
+              "kind": "button",
+              "title": "Lay",
+              "sfSymbol": "doc.richtext",
+              "action": {
+                "type": "menu",
+                "menuPaths": [["Window", "Layout"], ["Affinity", "Studios", "Layout"], ["Studios", "Layout"]],
+                "fallbackTitles": ["Layout", "Publisher Persona"],
+                "hudLabel": "Studio: Layout"
+              }
+            },
+            {
+              "id": "studio_text",
+              "kind": "button",
+              "title": "Txt",
+              "sfSymbol": "textformat",
+              "action": {
+                "type": "menu",
+                "menuPaths": [["Window", "Text"], ["Affinity", "Studios", "Typography"]],
+                "fallbackTitles": ["Text", "Typography"],
+                "hudLabel": "Studio: Text"
+              }
+            },
+            {
+              "id": "studio_canva_ai",
+              "kind": "button",
+              "title": "AI",
+              "sfSymbol": "sparkles",
+              "action": {
+                "type": "menu",
+                "menuPaths": [["Window", "Canva"], ["Affinity", "Studios", "Canva AI"], ["Studios", "Canva AI"]],
+                "fallbackTitles": ["Canva", "Canva AI"],
+                "hudLabel": "Studio: Canva"
+              }
+            }
+          ]
+        },
+        {
+          "id": "more_studios_popover",
+          "kind": "popoverGroup",
+          "title": "More",
+          "sfSymbol": "ellipsis.circle",
+          "width": 66,
+          "subItems": [
+            {
+              "id": "studio_scripting",
+              "kind": "button",
+              "title": "Script",
+              "sfSymbol": "chevron.left.forwardslash.chevron.right",
+              "action": {
+                "type": "menu",
+                "menuPaths": [["Window", "Scripting"], ["Affinity", "Studios", "Scripting"]],
+                "fallbackTitles": ["Scripting"],
+                "hudLabel": "Studio: Scripting"
+              }
+            },
+            {
+              "id": "studio_table",
+              "kind": "button",
+              "title": "Table",
+              "sfSymbol": "tablecells",
+              "action": {
+                "type": "menu",
+                "menuPaths": [["Window", "Table"]],
+                "fallbackTitles": ["Table"],
+                "hudLabel": "Studio: Table"
+              }
+            },
+            {
+              "id": "studio_general",
+              "kind": "button",
+              "title": "General",
+              "sfSymbol": "square.grid.2x2",
+              "action": {
+                "type": "menu",
+                "menuPaths": [["Window", "General"]],
+                "fallbackTitles": ["General"],
+                "hudLabel": "Studio: General"
+              }
+            },
+            {
+              "id": "toggle_ui",
+              "kind": "button",
+              "title": "Hide UI",
+              "sfSymbol": "eye",
+              "action": {
+                "type": "keystroke",
+                "key": "tab",
+                "modifiers": [],
+                "hudLabel": "Toggle UI (Tab)"
+              }
+            },
+            {
+              "id": "toggle_snapping",
+              "kind": "button",
+              "title": "Snap",
+              "sfSymbol": "scope",
+              "action": {
+                "type": "menu",
+                "menuPaths": [["View", "Snapping…"], ["View", "Snapping"]],
+                "fallbackTitles": ["Snapping…", "Snapping"],
+                "hudLabel": "Snapping"
+              }
+            }
+          ]
+        },
+        {
+          "id": "quick_export",
+          "kind": "button",
+          "title": "Export",
+          "sfSymbol": "square.and.arrow.up",
+          "tintHex": "#16A34A",
+          "width": 70,
+          "action": {
+            "type": "menuOrKey",
+            "menuPaths": [["File", "Export"], ["File", "Export..."]],
+            "key": "s",
+            "modifiers": ["cmd", "opt", "shift"],
+            "hudLabel": "Export Dialog"
+          }
+        }
+      ]
+    },
+    {
+      "id": "artboards",
+      "title": "Artboard",
+      "sfSymbol": "rectangle.stack.badge.plus",
+      "accentHex": "#0D9488",
+      "items": [
+        {
+          "id": "art_quick_seg",
+          "kind": "segmentedGroup",
+          "title": "Quick Artboards",
+          "subItems": [
+            {
+              "id": "ab_ig_45",
+              "kind": "button",
+              "title": "4:5",
+              "width": 36,
+              "action": {
+                "type": "createArtboard",
+                "hudLabel": "Artboard IG 4:5 (1080×1350)",
+                "artboard": {
+                  "width": 1080,
+                  "height": 1350,
+                  "slides": 1,
+                  "gap": 100,
+                  "target": "currentDoc",
+                  "carouselMode": "seamless"
+                }
+              }
+            },
+            {
+              "id": "ab_ig_story",
+              "kind": "button",
+              "title": "9:16",
+              "width": 40,
+              "action": {
+                "type": "createArtboard",
+                "hudLabel": "Artboard Story (1080×1920)",
+                "artboard": {
+                  "width": 1080,
+                  "height": 1920,
+                  "slides": 1,
+                  "gap": 100,
+                  "target": "currentDoc",
+                  "carouselMode": "seamless"
+                }
+              }
+            },
+            {
+              "id": "ab_ig_square",
+              "kind": "button",
+              "title": "1:1",
+              "width": 36,
+              "action": {
+                "type": "createArtboard",
+                "hudLabel": "Artboard Square (1080×1080)",
+                "artboard": {
+                  "width": 1080,
+                  "height": 1080,
+                  "slides": 1,
+                  "gap": 100,
+                  "target": "currentDoc",
+                  "carouselMode": "seamless"
+                }
+              }
+            },
+            {
+              "id": "ab_carousel_3x",
+              "kind": "button",
+              "title": "3×Car",
+              "width": 44,
+              "action": {
+                "type": "createArtboard",
+                "hudLabel": "Carousel 3× 4:5 (3240×1350)",
+                "artboard": {
+                  "width": 1080,
+                  "height": 1350,
+                  "slides": 3,
+                  "gap": 100,
+                  "target": "currentDoc",
+                  "carouselMode": "seamless"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "art_all_popover",
+          "kind": "popoverGroup",
+          "title": "All",
+          "sfSymbol": "rectangle.badge.plus",
+          "width": 62,
+          "subItems": [
+            {
+              "id": "ab_new_45",
+              "kind": "button",
+              "title": "New 4:5",
+              "sfSymbol": "rectangle.portrait",
+              "width": 78,
+              "action": {
+                "type": "createArtboard",
+                "hudLabel": "New Doc: IG 4:5 (1080×1350)",
+                "artboard": {
+                  "width": 1080,
+                  "height": 1350,
+                  "slides": 1,
+                  "gap": 100,
+                  "target": "newDoc",
+                  "carouselMode": "seamless"
+                }
+              }
+            },
+            {
+              "id": "ab_new_story",
+              "kind": "button",
+              "title": "New 9:16",
+              "sfSymbol": "iphone",
+              "width": 84,
+              "action": {
+                "type": "createArtboard",
+                "hudLabel": "New Doc: Story (1080×1920)",
+                "artboard": {
+                  "width": 1080,
+                  "height": 1920,
+                  "slides": 1,
+                  "gap": 100,
+                  "target": "newDoc",
+                  "carouselMode": "seamless"
+                }
+              }
+            },
+            {
+              "id": "ab_new_square",
+              "kind": "button",
+              "title": "New 1:1",
+              "sfSymbol": "square",
+              "width": 78,
+              "action": {
+                "type": "createArtboard",
+                "hudLabel": "New Doc: Square (1080×1080)",
+                "artboard": {
+                  "width": 1080,
+                  "height": 1080,
+                  "slides": 1,
+                  "gap": 100,
+                  "target": "newDoc",
+                  "carouselMode": "seamless"
+                }
+              }
+            },
+            {
+              "id": "ab_car_5x_grid",
+              "kind": "button",
+              "title": "Car 5× Grid",
+              "sfSymbol": "square.grid.3x2",
+              "width": 92,
+              "action": {
+                "type": "createArtboard",
+                "hudLabel": "New Doc: Carousel 5× Grid",
+                "artboard": {
+                  "width": 1080,
+                  "height": 1350,
+                  "slides": 5,
+                  "gap": 120,
+                  "target": "newDoc",
+                  "carouselMode": "grid"
+                }
+              }
+            },
+            {
+              "id": "ab_yt_16_9",
+              "kind": "button",
+              "title": "YT 16:9",
+              "sfSymbol": "play.rectangle",
+              "width": 78,
+              "action": {
+                "type": "createArtboard",
+                "hudLabel": "New Doc: YouTube 1920×1080",
+                "artboard": {
+                  "width": 1920,
+                  "height": 1080,
+                  "slides": 1,
+                  "gap": 100,
+                  "target": "newDoc",
+                  "carouselMode": "seamless"
+                }
+              }
+            },
+            {
+              "id": "ab_a4_print",
+              "kind": "button",
+              "title": "A4 Print",
+              "sfSymbol": "doc.plaintext",
+              "width": 78,
+              "action": {
+                "type": "createArtboard",
+                "hudLabel": "New Doc: A4 Portrait",
+                "artboard": {
+                  "width": 2480,
+                  "height": 3508,
+                  "slides": 1,
+                  "gap": 100,
+                  "target": "newDoc",
+                  "carouselMode": "seamless"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "art_obj_to_ab",
+          "kind": "button",
+          "title": "→AB",
+          "sfSymbol": "aspectratio",
+          "width": 66,
+          "action": {
+            "type": "menu",
+            "menuPaths": [["Vector", "Convert Object to Artboard"], ["Layer", "Convert Object to Artboard"]],
+            "fallbackTitles": ["Convert Object to Artboard"],
+            "hudLabel": "Convert Object to Artboard"
+          }
+        },
+        {
+          "id": "art_new_dialog",
+          "kind": "button",
+          "title": "New…",
+          "sfSymbol": "doc.badge.plus",
+          "width": 58,
+          "action": {
+            "type": "keystroke",
+            "key": "n",
+            "modifiers": ["cmd"],
+            "hudLabel": "New Document (Cmd+N)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "brush",
+      "title": "Brush",
+      "sfSymbol": "paintbrush.pointed",
+      "accentHex": "#7C3AED",
+      "items": [
+        {
+          "id": "brush_size_slider",
+          "kind": "brushSizeSlider",
+          "title": "Size",
+          "width": 128
+        },
+        {
+          "id": "brush_opacity_slider",
+          "kind": "opacitySlider",
+          "title": "Op",
+          "width": 186
+        },
+        {
+          "id": "swap_colors",
+          "kind": "button",
+          "title": "",
+          "sfSymbol": "arrow.left.arrow.right",
+          "iconOnly": true,
+          "width": 30,
+          "action": {
+            "type": "keystroke",
+            "key": "x",
+            "modifiers": [],
+            "hudLabel": "Swap Color (X)"
+          }
+        },
+        {
+          "id": "brush_layers_popover",
+          "kind": "popoverGroup",
+          "title": "Layer",
+          "sfSymbol": "square.stack.3d.up",
+          "width": 62,
+          "subItems": [
+            {
+              "id": "new_pixel_layer",
+              "kind": "button",
+              "title": "+Pixel",
+              "sfSymbol": "square.stack.3d.up",
+              "action": {
+                "type": "menuOrKey",
+                "menuPaths": [["Pixel", "New Pixel Layer"], ["Layer", "New Pixel Layer"]],
+                "key": "n",
+                "modifiers": ["cmd", "shift"],
+                "hudLabel": "New Pixel Layer"
+              }
+            },
+            {
+              "id": "new_mask_layer",
+              "kind": "button",
+              "title": "Mask",
+              "sfSymbol": "circle.lefthalf.filled",
+              "action": {
+                "type": "menu",
+                "menuPaths": [["Pixel", "New Mask Layer", "Mask Layer"], ["Layer", "New Mask Layer"]],
+                "fallbackTitles": ["Mask Layer", "New Mask Layer"],
+                "hudLabel": "New Mask Layer"
+              }
+            },
+            {
+              "id": "deselect_pixels",
+              "kind": "button",
+              "title": "Desel",
+              "sfSymbol": "xmark.square",
+              "action": {
+                "type": "keystroke",
+                "key": "d",
+                "modifiers": ["cmd"],
+                "hudLabel": "Deselect (Cmd+D)"
+              }
+            },
+            {
+              "id": "invert_selection",
+              "kind": "button",
+              "title": "Invert",
+              "sfSymbol": "square.dashed.inset.filled",
+              "action": {
+                "type": "menuOrKey",
+                "menuPaths": [["Pixel", "Pixel Selection", "Invert"], ["Select", "Invert Pixel Selection"]],
+                "key": "i",
+                "modifiers": ["cmd", "shift"],
+                "hudLabel": "Invert Selection"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vector",
+      "title": "Vector",
+      "sfSymbol": "pentagon",
+      "accentHex": "#0284C7",
+      "items": [
+        {
+          "id": "boolean_group",
+          "kind": "segmentedGroup",
+          "title": "Boolean",
+          "subItems": [
+            {
+              "id": "bool_add",
+              "kind": "button",
+              "title": "",
+              "sfSymbol": "plus.square.on.square",
+              "iconOnly": true,
+              "action": {
+                "type": "menu",
+                "menuPaths": [["Vector", "Geometry", "Add"], ["Layer", "Geometry", "Add"]],
+                "fallbackTitles": ["Add"],
+                "hudLabel": "Boolean: Add"
+              }
+            },
+            {
+              "id": "bool_subtract",
+              "kind": "button",
+              "title": "",
+              "sfSymbol": "minus.square",
+              "iconOnly": true,
+              "action": {
+                "type": "menu",
+                "menuPaths": [["Vector", "Geometry", "Subtract"], ["Layer", "Geometry", "Subtract"]],
+                "fallbackTitles": ["Subtract"],
+                "hudLabel": "Boolean: Subtract"
+              }
+            },
+            {
+              "id": "bool_intersect",
+              "kind": "button",
+              "title": "",
+              "sfSymbol": "square.on.square.intersection.dashed",
+              "iconOnly": true,
+              "action": {
+                "type": "menu",
+                "menuPaths": [["Vector", "Geometry", "Intersect"], ["Layer", "Geometry", "Intersect"]],
+                "fallbackTitles": ["Intersect"],
+                "hudLabel": "Boolean: Intersect"
+              }
+            },
+            {
+              "id": "bool_xor",
+              "kind": "button",
+              "title": "",
+              "sfSymbol": "square.on.square.dashed",
+              "iconOnly": true,
+              "action": {
+                "type": "menu",
+                "menuPaths": [["Vector", "Geometry", "Xor"], ["Layer", "Geometry", "Xor"]],
+                "fallbackTitles": ["Xor"],
+                "hudLabel": "Boolean: Xor"
+              }
+            },
+            {
+              "id": "bool_divide",
+              "kind": "button",
+              "title": "",
+              "sfSymbol": "scissors",
+              "iconOnly": true,
+              "action": {
+                "type": "menu",
+                "menuPaths": [["Vector", "Geometry", "Divide"], ["Layer", "Geometry", "Divide"]],
+                "fallbackTitles": ["Divide"],
+                "hudLabel": "Boolean: Divide"
+              }
+            }
+          ]
+        },
+        {
+          "id": "convert_outline",
+          "kind": "button",
+          "title": "Outline",
+          "sfSymbol": "scribble.variable",
+          "tintHex": "#0284C7",
+          "width": 72,
+          "action": {
+            "type": "menuOrKey",
+            "menuPaths": [["Vector", "Convert to Curves"], ["Layer", "Convert to Curves"]],
+            "key": "return",
+            "modifiers": ["cmd"],
+            "hudLabel": "Convert to Curves (Cmd+Return)"
+          }
+        },
+        {
+          "id": "group_segment",
+          "kind": "segmentedGroup",
+          "title": "Group",
+          "subItems": [
+            {
+              "id": "group_layers",
+              "kind": "button",
+              "title": "",
+              "sfSymbol": "folder",
+              "iconOnly": true,
+              "action": {
+                "type": "keystroke",
+                "key": "g",
+                "modifiers": ["cmd"],
+                "hudLabel": "Group (Cmd+G)"
+              }
+            },
+            {
+              "id": "ungroup_layers",
+              "kind": "button",
+              "title": "",
+              "sfSymbol": "folder.badge.minus",
+              "iconOnly": true,
+              "action": {
+                "type": "keystroke",
+                "key": "g",
+                "modifiers": ["cmd", "shift"],
+                "hudLabel": "Ungroup (Cmd+Shift+G)"
+              }
+            }
+          ]
+        },
+        {
+          "id": "transform_align_segment",
+          "kind": "segmentedGroup",
+          "title": "Align",
+          "subItems": [
+            {
+              "id": "flip_horizontal",
+              "kind": "button",
+              "title": "",
+              "sfSymbol": "arrow.left.and.right.righttriangle.left.righttriangle.right",
+              "iconOnly": true,
+              "action": {
+                "type": "menu",
+                "menuPaths": [["Layer", "Arrange", "Flip Horizontal"], ["Arrange", "Flip Horizontal"]],
+                "fallbackTitles": ["Flip Horizontal"],
+                "hudLabel": "Flip Horizontal"
+              }
+            },
+            {
+              "id": "flip_vertical",
+              "kind": "button",
+              "title": "",
+              "sfSymbol": "arrow.up.and.down.righttriangle.up.righttriangle.down",
+              "iconOnly": true,
+              "action": {
+                "type": "menu",
+                "menuPaths": [["Layer", "Arrange", "Flip Vertical"], ["Arrange", "Flip Vertical"]],
+                "fallbackTitles": ["Flip Vertical"],
+                "hudLabel": "Flip Vertical"
+              }
+            },
+            {
+              "id": "align_center",
+              "kind": "button",
+              "title": "",
+              "sfSymbol": "align.horizontal.center",
+              "iconOnly": true,
+              "action": {
+                "type": "menu",
+                "menuPaths": [["Layer", "Arrange", "Align", "Align Centre"], ["Arrange", "Align Centre"]],
+                "fallbackTitles": ["Align Centre", "Align Center"],
+                "hudLabel": "Align Centre"
+              }
+            },
+            {
+              "id": "align_middle",
+              "kind": "button",
+              "title": "",
+              "sfSymbol": "align.vertical.center",
+              "iconOnly": true,
+              "action": {
+                "type": "menu",
+                "menuPaths": [["Layer", "Arrange", "Align", "Align Middle"], ["Arrange", "Align Middle"]],
+                "fallbackTitles": ["Align Middle"],
+                "hudLabel": "Align Middle"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "text",
+      "title": "Text",
+      "sfSymbol": "textformat",
+      "accentHex": "#D97706",
+      "items": [
+        {
+          "id": "font_size_slider",
+          "kind": "fontSizeSlider",
+          "title": "Font",
+          "width": 104
+        },
+        {
+          "id": "golden_ratio_group",
+          "kind": "segmentedGroup",
+          "title": "Golden",
+          "subItems": [
+            {
+              "id": "golden_up",
+              "kind": "button",
+              "title": "×1.6",
+              "width": 38,
+              "action": {
+                "type": "sequence",
+                "hudLabel": "Font × 1.618 (Ctrl+Opt+↑)",
+                "stepDelayMs": 30,
+                "steps": [
+                  { "type": "keystroke", "key": ".", "modifiers": ["cmd", "shift"] },
+                  { "type": "keystroke", "key": ".", "modifiers": ["cmd", "shift"] },
+                  { "type": "keystroke", "key": ".", "modifiers": ["cmd", "shift"] }
+                ]
+              }
+            },
+            {
+              "id": "golden_down",
+              "kind": "button",
+              "title": "÷1.6",
+              "width": 38,
+              "action": {
+                "type": "sequence",
+                "hudLabel": "Font ÷ 1.618 (Ctrl+Opt+↓)",
+                "stepDelayMs": 30,
+                "steps": [
+                  { "type": "keystroke", "key": ",", "modifiers": ["cmd", "shift"] },
+                  { "type": "keystroke", "key": ",", "modifiers": ["cmd", "shift"] },
+                  { "type": "keystroke", "key": ",", "modifiers": ["cmd", "shift"] }
+                ]
+              }
+            },
+            {
+              "id": "dup_golden_down",
+              "kind": "button",
+              "title": "Dup÷φ",
+              "width": 44,
+              "action": {
+                "type": "sequence",
+                "hudLabel": "Duplikat Font ÷ 1.618 (Ctrl+Opt+D)",
+                "stepDelayMs": 65,
+                "steps": [
+                  { "type": "keystroke", "key": "j", "modifiers": ["cmd"] },
+                  { "type": "keystroke", "key": ",", "modifiers": ["cmd", "shift"] },
+                  { "type": "keystroke", "key": ",", "modifiers": ["cmd", "shift"] },
+                  { "type": "keystroke", "key": ",", "modifiers": ["cmd", "shift"] }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "text_style_group",
+          "kind": "segmentedGroup",
+          "title": "Style",
+          "subItems": [
+            {
+              "id": "text_bold",
+              "kind": "button",
+              "title": "",
+              "sfSymbol": "bold",
+              "iconOnly": true,
+              "action": {
+                "type": "menu",
+                "menuPaths": [["Text", "Character Traits", "Bold"]],
+                "fallbackTitles": ["Bold"],
+                "hudLabel": "Bold"
+              }
+            },
+            {
+              "id": "text_italic",
+              "kind": "button",
+              "title": "",
+              "sfSymbol": "italic",
+              "iconOnly": true,
+              "action": {
+                "type": "menu",
+                "menuPaths": [["Text", "Character Traits", "Italic"]],
+                "fallbackTitles": ["Italic"],
+                "hudLabel": "Italic"
+              }
+            },
+            {
+              "id": "text_underline",
+              "kind": "button",
+              "title": "",
+              "sfSymbol": "underline",
+              "iconOnly": true,
+              "action": {
+                "type": "menu",
+                "menuPaths": [["Text", "Character Traits", "Underline"]],
+                "fallbackTitles": ["Underline"],
+                "hudLabel": "Underline"
+              }
+            }
+          ]
+        },
+        {
+          "id": "text_align_popover",
+          "kind": "popoverGroup",
+          "title": "",
+          "sfSymbol": "text.alignleft",
+          "iconOnly": true,
+          "width": 36,
+          "subItems": [
+            {
+              "id": "text_left",
+              "kind": "button",
+              "title": "Left",
+              "sfSymbol": "text.alignleft",
+              "action": {
+                "type": "menu",
+                "menuPaths": [["Text", "Alignment", "Align Left"]],
+                "fallbackTitles": ["Align Left"],
+                "hudLabel": "Align Left"
+              }
+            },
+            {
+              "id": "text_center",
+              "kind": "button",
+              "title": "Center",
+              "sfSymbol": "text.aligncenter",
+              "action": {
+                "type": "menu",
+                "menuPaths": [["Text", "Alignment", "Align Centre"], ["Text", "Alignment", "Align Center"]],
+                "fallbackTitles": ["Align Centre", "Align Center"],
+                "hudLabel": "Align Centre"
+              }
+            },
+            {
+              "id": "text_right",
+              "kind": "button",
+              "title": "Right",
+              "sfSymbol": "text.alignright",
+              "action": {
+                "type": "menu",
+                "menuPaths": [["Text", "Alignment", "Align Right"]],
+                "fallbackTitles": ["Align Right"],
+                "hudLabel": "Align Right"
+              }
+            },
+            {
+              "id": "text_justify",
+              "kind": "button",
+              "title": "Justify",
+              "sfSymbol": "text.justify",
+              "action": {
+                "type": "menu",
+                "menuPaths": [["Text", "Alignment", "Justify Left"]],
+                "fallbackTitles": ["Justify Left", "Justify"],
+                "hudLabel": "Justify"
+              }
+            }
+          ]
+        },
+        {
+          "id": "text_more_popover",
+          "kind": "popoverGroup",
+          "title": "",
+          "sfSymbol": "ruler",
+          "iconOnly": true,
+          "width": 36,
+          "subItems": [
+            {
+              "id": "text_outline",
+              "kind": "button",
+              "title": "Outline",
+              "sfSymbol": "scribble.variable",
+              "action": {
+                "type": "menuOrKey",
+                "menuPaths": [["Vector", "Convert to Curves"]],
+                "key": "return",
+                "modifiers": ["cmd"],
+                "hudLabel": "Convert Text to Curves"
+              }
+            },
+            {
+              "id": "view_guides",
+              "kind": "button",
+              "title": "Guides",
+              "sfSymbol": "ruler",
+              "action": {
+                "type": "menuOrKey",
+                "menuPaths": [["View", "Show", "Guides"], ["View", "Show Guides"]],
+                "key": ";",
+                "modifiers": ["cmd"],
+                "hudLabel": "Toggle Guides"
+              }
+            },
+            {
+              "id": "view_margins",
+              "kind": "button",
+              "title": "Margins",
+              "sfSymbol": "rectangle.inset.filled",
+              "action": {
+                "type": "menu",
+                "menuPaths": [["View", "Show", "Margins"], ["View", "Show Margins"]],
+                "fallbackTitles": ["Margins", "Show Margins"],
+                "hudLabel": "Toggle Margins"
+              }
+            },
+            {
+              "id": "view_baseline",
+              "kind": "button",
+              "title": "Baseline",
+              "sfSymbol": "line.3.horizontal",
+              "action": {
+                "type": "menu",
+                "menuPaths": [["View", "Show", "Baseline Grid"], ["View", "Show Baseline Grid"]],
+                "fallbackTitles": ["Baseline Grid", "Show Baseline Grid"],
+                "hudLabel": "Toggle Baseline Grid"
+              }
+            },
+            {
+              "id": "view_preview_mode",
+              "kind": "button",
+              "title": "Preview",
+              "sfSymbol": "eye.square",
+              "action": {
+                "type": "menu",
+                "menuPaths": [["View", "Preview Mode"]],
+                "fallbackTitles": ["Preview Mode"],
+                "hudLabel": "Preview Mode"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "color",
+      "title": "Color",
+      "sfSymbol": "paintpalette",
+      "accentHex": "#DB2777",
+      "items": [
+        {
+          "id": "adj_curves",
+          "kind": "button",
+          "title": "Curve Adj",
+          "sfSymbol": "waveform.path.ecg",
+          "tintHex": "#DB2777",
+          "width": 84,
+          "action": {
+            "type": "menuOrKey",
+            "menuPaths": [["Pixel", "New Adjustment Layer", "Curves…"], ["Pixel", "New Adjustment Layer", "Curves"], ["Layer", "New Adjustment Layer", "Curves"]],
+            "key": "m",
+            "modifiers": ["cmd"],
+            "hudLabel": "Adjustment: Curves (Cmd+M)"
+          }
+        },
+        {
+          "id": "adj_hsl",
+          "kind": "button",
+          "title": "HSL",
+          "sfSymbol": "slider.horizontal.3",
+          "width": 56,
+          "action": {
+            "type": "menuOrKey",
+            "menuPaths": [["Pixel", "New Adjustment Layer", "HSL…"], ["Pixel", "New Adjustment Layer", "HSL"], ["Layer", "New Adjustment Layer", "HSL"]],
+            "key": "u",
+            "modifiers": ["cmd"],
+            "hudLabel": "Adjustment: HSL (Cmd+U)"
+          }
+        },
+        {
+          "id": "adj_levels",
+          "kind": "button",
+          "title": "Levels",
+          "sfSymbol": "chart.bar",
+          "width": 64,
+          "action": {
+            "type": "menuOrKey",
+            "menuPaths": [["Pixel", "New Adjustment Layer", "Levels…"], ["Pixel", "New Adjustment Layer", "Levels"], ["Layer", "New Adjustment Layer", "Levels"]],
+            "key": "l",
+            "modifiers": ["cmd"],
+            "hudLabel": "Adjustment: Levels (Cmd+L)"
+          }
+        },
+        {
+          "id": "more_adj_popover",
+          "kind": "popoverGroup",
+          "title": "+Adj",
+          "sfSymbol": "plus.circle",
+          "width": 60,
+          "subItems": [
+            {
+              "id": "adj_selective",
+              "kind": "button",
+              "title": "SelectCol",
+              "sfSymbol": "eyedropper.halffull",
+              "action": {
+                "type": "menu",
+                "menuPaths": [["Pixel", "New Adjustment Layer", "Selective Colour…"], ["Pixel", "New Adjustment Layer", "Selective Color…"]],
+                "fallbackTitles": ["Selective Colour…", "Selective Colour"],
+                "hudLabel": "Selective Colour"
+              }
+            },
+            {
+              "id": "adj_vibrance",
+              "kind": "button",
+              "title": "Vibrance",
+              "sfSymbol": "sun.max",
+              "action": {
+                "type": "menu",
+                "menuPaths": [["Pixel", "New Adjustment Layer", "Vibrance…"], ["Pixel", "New Adjustment Layer", "Vibrance"]],
+                "fallbackTitles": ["Vibrance…", "Vibrance"],
+                "hudLabel": "Adjustment: Vibrance"
+              }
+            },
+            {
+              "id": "adj_bw",
+              "kind": "button",
+              "title": "B&W",
+              "sfSymbol": "circle.righthalf.filled",
+              "action": {
+                "type": "menu",
+                "menuPaths": [["Pixel", "New Adjustment Layer", "Black & White…"], ["Pixel", "New Adjustment Layer", "Black & White"]],
+                "fallbackTitles": ["Black & White…", "Black & White"],
+                "hudLabel": "Black & White"
+              }
+            },
+            {
+              "id": "adj_balance",
+              "kind": "button",
+              "title": "Balance",
+              "sfSymbol": "scale.3d",
+              "action": {
+                "type": "menu",
+                "menuPaths": [["Pixel", "New Adjustment Layer", "Colour Balance…"], ["Pixel", "New Adjustment Layer", "Color Balance…"]],
+                "fallbackTitles": ["Colour Balance…", "Colour Balance"],
+                "hudLabel": "Colour Balance"
+              }
+            }
+          ]
+        },
+        {
+          "id": "color_views_group",
+          "kind": "segmentedGroup",
+          "title": "ViewMode",
+          "subItems": [
+            {
+              "id": "view_split",
+              "kind": "button",
+              "title": "",
+              "sfSymbol": "rectangle.split.2x1",
+              "iconOnly": true,
+              "action": {
+                "type": "menu",
+                "menuPaths": [["View", "Mode", "Split View"], ["View", "View Mode", "Split View"]],
+                "fallbackTitles": ["Split View"],
+                "hudLabel": "Split View"
+              }
+            },
+            {
+              "id": "view_wireframe",
+              "kind": "button",
+              "title": "",
+              "sfSymbol": "square.3.layers.3d.down.left",
+              "iconOnly": true,
+              "action": {
+                "type": "menu",
+                "menuPaths": [["View", "Mode", "Wireframe"], ["View", "View Mode", "Wireframe"]],
+                "fallbackTitles": ["Wireframe"],
+                "hudLabel": "Wireframe View"
+              }
+            },
+            {
+              "id": "view_clip_canvas",
+              "kind": "button",
+              "title": "",
+              "sfSymbol": "crop.rotate",
+              "iconOnly": true,
+              "action": {
+                "type": "menu",
+                "menuPaths": [["View", "Clip to Canvas"]],
+                "fallbackTitles": ["Clip to Canvas"],
+                "hudLabel": "Clip to Canvas"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "macro",
+      "title": "Macro",
+      "sfSymbol": "bolt",
+      "accentHex": "#16A34A",
+      "items": [
+        {
+          "id": "macro_tools_group",
+          "kind": "segmentedGroup",
+          "title": "Tools",
+          "subItems": [
+            {
+              "id": "macro_tool_move",
+              "kind": "button",
+              "title": "",
+              "sfSymbol": "cursorarrow",
+              "iconOnly": true,
+              "action": {
+                "type": "keystroke",
+                "key": "v",
+                "modifiers": [],
+                "hudLabel": "Move Tool (V)"
+              }
+            },
+            {
+              "id": "macro_tool_node",
+              "kind": "button",
+              "title": "",
+              "sfSymbol": "point.topleft.down.curvedto.point.bottomright.up",
+              "iconOnly": true,
+              "action": {
+                "type": "keystroke",
+                "key": "a",
+                "modifiers": [],
+                "hudLabel": "Node Tool (A)"
+              }
+            },
+            {
+              "id": "macro_tool_pen",
+              "kind": "button",
+              "title": "",
+              "sfSymbol": "pencil.tip",
+              "iconOnly": true,
+              "action": {
+                "type": "keystroke",
+                "key": "p",
+                "modifiers": [],
+                "hudLabel": "Pen Tool (P)"
+              }
+            }
+          ]
+        },
+        {
+          "id": "macro_zoom_group",
+          "kind": "segmentedGroup",
+          "title": "Zoom",
+          "subItems": [
+            {
+              "id": "macro_zoom_fit",
+              "kind": "button",
+              "title": "Fit",
+              "action": {
+                "type": "keystroke",
+                "key": "0",
+                "modifiers": ["cmd"],
+                "hudLabel": "Zoom Fit (Cmd+0)"
+              }
+            },
+            {
+              "id": "macro_zoom_100",
+              "kind": "button",
+              "title": "100%",
+              "action": {
+                "type": "keystroke",
+                "key": "1",
+                "modifiers": ["cmd"],
+                "hudLabel": "Zoom 100% (Cmd+1)"
+              }
+            }
+          ]
+        },
+        {
+          "id": "macro_ops_group",
+          "kind": "segmentedGroup",
+          "title": "Ops",
+          "subItems": [
+            {
+              "id": "macro_duplicate",
+              "kind": "button",
+              "title": "Dup",
+              "action": {
+                "type": "keystroke",
+                "key": "j",
+                "modifiers": ["cmd"],
+                "hudLabel": "Duplicate (Cmd+J)"
+              }
+            },
+            {
+              "id": "macro_clip_mask",
+              "kind": "button",
+              "title": "Clip",
+              "action": {
+                "type": "menuOrKey",
+                "menuPaths": [["Layer", "Create Clipping Mask"], ["Layer", "Mask to Below"]],
+                "key": "c",
+                "modifiers": ["cmd", "opt"],
+                "hudLabel": "Clipping Mask"
+              }
+            },
+            {
+              "id": "macro_expand_stroke",
+              "kind": "button",
+              "title": "Exp",
+              "action": {
+                "type": "menu",
+                "menuPaths": [["Vector", "Expand Stroke"], ["Layer", "Expand Stroke"]],
+                "fallbackTitles": ["Expand Stroke"],
+                "hudLabel": "Expand Stroke"
+              }
+            },
+            {
+              "id": "macro_rasterise",
+              "kind": "button",
+              "title": "Rast",
+              "action": {
+                "type": "menu",
+                "menuPaths": [["Pixel", "Rasterise", "Rasterise…"], ["Pixel", "Rasterise", "Rasterise"], ["Layer", "Rasterise..."]],
+                "fallbackTitles": ["Rasterise…", "Rasterise", "Rasterize..."],
+                "hudLabel": "Rasterise Layer"
+              }
+            }
+          ]
+        },
+        {
+          "id": "macro_script_studio",
+          "kind": "button",
+          "title": "Script",
+          "sfSymbol": "terminal",
+          "tintHex": "#16A34A",
+          "width": 64,
+          "action": {
+            "type": "menu",
+            "menuPaths": [["Window", "Scripting"], ["Studios", "Scripting"]],
+            "fallbackTitles": ["Scripting"],
+            "hudLabel": "Scripting Studio"
+          }
+        }
+      ]
+    }
+  ]
+}
