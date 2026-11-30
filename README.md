@@ -18,8 +18,8 @@ Adobe Photoshop shipped contextual Touch Bar sliders for brush size, opacity, an
   - **Raw JSON Studio**: Edit, format, validate, and apply full JSON configuration directly inside the app alongside Import / Export JSON.
   - **Test Live from Dashboard**: Test any action or Artboard template immediately against the running Affinity app.
 - **1-Tap Fast Artboard & Carousel Creator**:
-  - Dedicated **Artboard** mode on Touch Bar (`4:5`, `9:16`, `1:1`, `3×Car`, `All ▾`, `→AB`, `New…`) + **Artboard Templates** studio tab in the Dashboard.
-  - Create reusable single artboards (`IG Feed 4:5 1080×1350`, `Story 9:16`, `Square 1:1`, `YouTube 16:9`, `Print A4`, or custom `W × H`), **Seamless Carousels** (`3240×1350`), and **Multi-Frame Carousel Grids**, targeting either the active document or a new clipboard document.
+  - Dedicated **Artboard** mode on Touch Bar (`3:4`, `9:16`, `1:1`, `3×Car`, `All ▾`, `→AB`, `New…`) + **Artboard Templates** studio tab in the Dashboard.
+  - Create reusable single artboards (`IG Feed 3:4 1080×1440`, `Story 9:16`, `Square 1:1`, `YouTube 16:9`, `Print A4`, or custom `W × H`), **Seamless Carousels** (`3240×1440`), and **Multi-Frame Carousel Grids**, targeting either the active document or a new clipboard document.
 - **Compatible Across All Touch Bar MacBooks**:
   - **Intel 2016–2019 (Software Esc)** & **Intel 2019 16" / 2020 13" / Apple Silicon M1 & M2 (Physical Esc)**: Automatically adjusts layout width for models with software `Esc`, and offers both **Standard (`placement = 0`)** and **Full-Width Expanded (`placement = 1`)** layouts (automatically adding a compact `esc` key on software-Esc models in expanded mode).
   - **macOS 10.15 Catalina through macOS 27+**: SF Symbols use `@available(macOS 11.0, *)` with clean text fallbacks on Catalina, plus legacy `presentSystemModalFunctionBar` fallback in [TouchBarBridge.swift](Sources/TouchBarBridge.swift).

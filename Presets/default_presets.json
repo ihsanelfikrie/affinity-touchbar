@@ -1,5 +1,5 @@
 {
-  "version": 7,
+  "version": 8,
   "targetBundleIds": [
     "com.canva.affinity",
     "com.seriflabs.affinitydesigner",
@@ -17,11 +17,11 @@
   "scrollEnabled": true,
   "artboardTemplates": [
     {
-      "id": "tpl_ig_feed_45",
-      "name": "IG Feed 4:5",
+      "id": "tpl_ig_feed_34",
+      "name": "IG Feed 3:4",
       "category": "Social",
       "width": 1080,
-      "height": 1350,
+      "height": 1440,
       "slides": 1,
       "gap": 100,
       "target": "currentDoc",
@@ -57,10 +57,10 @@
     },
     {
       "id": "tpl_carousel_3x",
-      "name": "Carousel 3x (4:5 Seamless)",
+      "name": "Carousel 3x (3:4 Seamless)",
       "category": "Carousel",
       "width": 1080,
-      "height": 1350,
+      "height": 1440,
       "slides": 3,
       "gap": 100,
       "target": "currentDoc",
@@ -70,10 +70,10 @@
     },
     {
       "id": "tpl_carousel_5x",
-      "name": "Carousel 5x (4:5 Grid)",
+      "name": "Carousel 5x (3:4 Grid)",
       "category": "Carousel",
       "width": 1080,
-      "height": 1350,
+      "height": 1440,
       "slides": 5,
       "gap": 120,
       "target": "newDoc",
@@ -280,16 +280,16 @@
           "title": "Quick Artboards",
           "subItems": [
             {
-              "id": "ab_ig_45",
+              "id": "ab_ig_34",
               "kind": "button",
-              "title": "4:5",
+              "title": "3:4",
               "width": 36,
               "action": {
                 "type": "createArtboard",
-                "hudLabel": "Artboard IG 4:5 (1080×1350)",
+                "hudLabel": "Artboard IG 3:4 (1080×1440)",
                 "artboard": {
                   "width": 1080,
-                  "height": 1350,
+                  "height": 1440,
                   "slides": 1,
                   "gap": 100,
                   "target": "currentDoc",
@@ -340,10 +340,10 @@
               "width": 44,
               "action": {
                 "type": "createArtboard",
-                "hudLabel": "Carousel 3× 4:5 (3240×1350)",
+                "hudLabel": "Carousel 3× 3:4 (3240×1440)",
                 "artboard": {
                   "width": 1080,
-                  "height": 1350,
+                  "height": 1440,
                   "slides": 3,
                   "gap": 100,
                   "target": "currentDoc",
@@ -361,17 +361,17 @@
           "width": 62,
           "subItems": [
             {
-              "id": "ab_new_45",
+              "id": "ab_new_34",
               "kind": "button",
-              "title": "New 4:5",
+              "title": "New 3:4",
               "sfSymbol": "rectangle.portrait",
               "width": 78,
               "action": {
                 "type": "createArtboard",
-                "hudLabel": "New Doc: IG 4:5 (1080×1350)",
+                "hudLabel": "New Doc: IG 3:4 (1080×1440)",
                 "artboard": {
                   "width": 1080,
-                  "height": 1350,
+                  "height": 1440,
                   "slides": 1,
                   "gap": 100,
                   "target": "newDoc",
@@ -428,7 +428,7 @@
                 "hudLabel": "New Doc: Carousel 5× Grid",
                 "artboard": {
                   "width": 1080,
-                  "height": 1350,
+                  "height": 1440,
                   "slides": 5,
                   "gap": 120,
                   "target": "newDoc",

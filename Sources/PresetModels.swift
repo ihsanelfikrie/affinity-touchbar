@@ -125,11 +125,11 @@ struct PresetConfig: Codable {
 
     static let defaultArtboardTemplates: [ArtboardTemplate] = [
         ArtboardTemplate(
-            id: "tpl_ig_feed_45",
-            name: "IG Feed 4:5",
+            id: "tpl_ig_feed_34",
+            name: "IG Feed 3:4",
             category: "Social",
             width: 1080,
-            height: 1350,
+            height: 1440,
             slides: 1,
             gap: 100,
             target: "currentDoc",
@@ -165,10 +165,10 @@ struct PresetConfig: Codable {
         ),
         ArtboardTemplate(
             id: "tpl_carousel_3x",
-            name: "Carousel 3x (4:5 Seamless)",
+            name: "Carousel 3x (3:4 Seamless)",
             category: "Carousel",
             width: 1080,
-            height: 1350,
+            height: 1440,
             slides: 3,
             gap: 100,
             target: "currentDoc",
@@ -178,10 +178,10 @@ struct PresetConfig: Codable {
         ),
         ArtboardTemplate(
             id: "tpl_carousel_5x",
-            name: "Carousel 5x (4:5 Grid)",
+            name: "Carousel 5x (3:4 Grid)",
             category: "Carousel",
             width: 1080,
-            height: 1350,
+            height: 1440,
             slides: 5,
             gap: 120,
             target: "newDoc",
@@ -405,7 +405,7 @@ final class PresetStore {
 
     private static func fallbackConfig() -> PresetConfig {
         PresetConfig(
-            version: 7,
+            version: 8,
             targetBundleIds: PresetConfig.defaultBundleIds,
             showHUD: true,
             placement: 0,

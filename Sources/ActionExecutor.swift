@@ -150,7 +150,7 @@ final class ActionExecutor {
 
         case .createArtboard:
             guard ensureKeystrokeAccessOrNotify() else { return }
-            let spec = action.artboard ?? ArtboardSpec(width: 1080, height: 1350, slides: 1, gap: 100, target: "currentDoc", carouselMode: "seamless")
+            let spec = action.artboard ?? ArtboardSpec(width: 1080, height: 1440, slides: 1, gap: 100, target: "currentDoc", carouselMode: "seamless")
             createArtboard(spec, hudLabel: action.hudLabel, pid: pid, symbolHint: symbolHint ?? "rectangle.badge.plus")
         }
     }
@@ -331,7 +331,7 @@ final class ActionExecutor {
                 }
             }
         case .createArtboard:
-            let spec = step.artboard ?? ArtboardSpec(width: 1080, height: 1350, slides: 1, gap: 100, target: "currentDoc", carouselMode: "seamless")
+            let spec = step.artboard ?? ArtboardSpec(width: 1080, height: 1440, slides: 1, gap: 100, target: "currentDoc", carouselMode: "seamless")
             runArtboardSequenceOnAxQueue(
                 pdfData: Self.buildArtboardPDFData(spec: spec),
                 isNewDoc: spec.resolvedTarget == "newDoc",

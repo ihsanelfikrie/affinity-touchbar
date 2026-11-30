@@ -729,22 +729,22 @@ const QUICK_SYMBOLS = [
 const ACCENT_SWATCHES = ["#2563EB", "#0D9488", "#7C3AED", "#0284C7", "#D97706", "#DB2777", "#16A34A", "#DC2626"];
 
 const ASPECT_PRESETS = [
-  { label: "IG Feed 4:5 (1080×1350)", name: "IG Feed 4:5", cat: "Social", w: 1080, h: 1350, slides: 1, gap: 100, mode: "seamless" },
+  { label: "IG Feed 3:4 (1080×1440)", name: "IG Feed 3:4", cat: "Social", w: 1080, h: 1440, slides: 1, gap: 100, mode: "seamless" },
   { label: "IG Story / Reels 9:16 (1080×1920)", name: "IG Story 9:16", cat: "Social", w: 1080, h: 1920, slides: 1, gap: 100, mode: "seamless" },
   { label: "IG Square 1:1 (1080×1080)", name: "IG Square 1:1", cat: "Social", w: 1080, h: 1080, slides: 1, gap: 100, mode: "seamless" },
-  { label: "Carousel 3× 4:5 Seamless", name: "Carousel 3x Seamless", cat: "Carousel", w: 1080, h: 1350, slides: 3, gap: 100, mode: "seamless" },
-  { label: "Carousel 5× 4:5 Grid", name: "Carousel 5x Grid", cat: "Carousel", w: 1080, h: 1350, slides: 5, gap: 120, mode: "grid" },
+  { label: "Carousel 3× 3:4 Seamless", name: "Carousel 3x Seamless", cat: "Carousel", w: 1080, h: 1440, slides: 3, gap: 100, mode: "seamless" },
+  { label: "Carousel 5× 3:4 Grid", name: "Carousel 5x Grid", cat: "Carousel", w: 1080, h: 1440, slides: 5, gap: 120, mode: "grid" },
   { label: "YouTube / Slide 16:9 (1920×1080)", name: "YouTube 16:9", cat: "Video", w: 1920, h: 1080, slides: 1, gap: 100, mode: "seamless" },
   { label: "Poster A4 (2480×3508)", name: "Poster A4", cat: "Print", w: 2480, h: 3508, slides: 1, gap: 100, mode: "seamless" },
   { label: "LinkedIn Banner (1584×396)", name: "LinkedIn Banner", cat: "Social", w: 1584, h: 396, slides: 1, gap: 100, mode: "seamless" }
 ];
 
 const CATALOG = [
-  { group: "Artboard Cepat", title: "IG Feed 4:5 (1080×1350)", kind: "button", btnTitle: "4:5", sfSymbol: "rectangle.portrait", width: 54, tintHex: "#DB2777", action: { type: "createArtboard", hudLabel: "Artboard IG 4:5 (1080×1350)", artboard: { width: 1080, height: 1350, slides: 1, gap: 100, target: "currentDoc", carouselMode: "seamless" } } },
+  { group: "Artboard Cepat", title: "IG Feed 3:4 (1080×1440)", kind: "button", btnTitle: "3:4", sfSymbol: "rectangle.portrait", width: 54, tintHex: "#DB2777", action: { type: "createArtboard", hudLabel: "Artboard IG 3:4 (1080×1440)", artboard: { width: 1080, height: 1440, slides: 1, gap: 100, target: "currentDoc", carouselMode: "seamless" } } },
   { group: "Artboard Cepat", title: "IG Story / Reels 9:16 (1080×1920)", kind: "button", btnTitle: "9:16", sfSymbol: "iphone", width: 58, tintHex: "#7C3AED", action: { type: "createArtboard", hudLabel: "Artboard Story (1080×1920)", artboard: { width: 1080, height: 1920, slides: 1, gap: 100, target: "currentDoc", carouselMode: "seamless" } } },
   { group: "Artboard Cepat", title: "IG Square 1:1 (1080×1080)", kind: "button", btnTitle: "1:1", sfSymbol: "square", width: 54, tintHex: "#2563EB", action: { type: "createArtboard", hudLabel: "Artboard Square (1080×1080)", artboard: { width: 1080, height: 1080, slides: 1, gap: 100, target: "currentDoc", carouselMode: "seamless" } } },
-  { group: "Artboard Cepat", title: "Carousel 3× 4:5 Seamless (3240×1350)", kind: "button", btnTitle: "3×Car", sfSymbol: "rectangle.3.group", width: 68, tintHex: "#0D9488", action: { type: "createArtboard", hudLabel: "Carousel 3× 4:5 (3240×1350)", artboard: { width: 1080, height: 1350, slides: 3, gap: 100, target: "currentDoc", carouselMode: "seamless" } } },
-  { group: "Artboard Cepat", title: "New Doc: Carousel 5× Grid", kind: "button", btnTitle: "5×Grid", sfSymbol: "square.grid.3x2", width: 72, tintHex: "#D97706", action: { type: "createArtboard", hudLabel: "New Doc: Carousel 5× Grid", artboard: { width: 1080, height: 1350, slides: 5, gap: 120, target: "newDoc", carouselMode: "grid" } } },
+  { group: "Artboard Cepat", title: "Carousel 3× 3:4 Seamless (3240×1440)", kind: "button", btnTitle: "3×Car", sfSymbol: "rectangle.3.group", width: 68, tintHex: "#0D9488", action: { type: "createArtboard", hudLabel: "Carousel 3× 3:4 (3240×1440)", artboard: { width: 1080, height: 1440, slides: 3, gap: 100, target: "currentDoc", carouselMode: "seamless" } } },
+  { group: "Artboard Cepat", title: "New Doc: Carousel 5× Grid", kind: "button", btnTitle: "5×Grid", sfSymbol: "square.grid.3x2", width: 72, tintHex: "#D97706", action: { type: "createArtboard", hudLabel: "New Doc: Carousel 5× Grid", artboard: { width: 1080, height: 1440, slides: 5, gap: 120, target: "newDoc", carouselMode: "grid" } } },
   { group: "Artboard Cepat", title: "Convert Object to Artboard", kind: "button", btnTitle: "→AB", sfSymbol: "aspectratio", width: 64, action: { type: "menu", menuPaths: [["Vector", "Convert Object to Artboard"], ["Layer", "Convert Object to Artboard"]], fallbackTitles: ["Convert Object to Artboard"], hudLabel: "Convert Object to Artboard" } },
 
   { group: "Brush & Pixel", title: "Brush Size Scrubber", kind: "brushSizeSlider", width: 128 },
@@ -1216,7 +1216,7 @@ function renderInspector() {
     }
 
     if (act.type === "createArtboard") {
-      if (!act.artboard) act.artboard = { width: 1080, height: 1350, slides: 1, gap: 100, target: "currentDoc", carouselMode: "seamless" };
+      if (!act.artboard) act.artboard = { width: 1080, height: 1440, slides: 1, gap: 100, target: "currentDoc", carouselMode: "seamless" };
       const ab = act.artboard;
       html += `
         <div class="ab-box">
@@ -1234,7 +1234,7 @@ function renderInspector() {
             </div>
             <div class="field">
               <label>Tinggi (px)</label>
-              <input type="number" min="16" max="16000" value="${ab.height}" oninput="updateArtboardSpec('height', Number(this.value)||1350)">
+              <input type="number" min="16" max="16000" value="${ab.height}" oninput="updateArtboardSpec('height', Number(this.value)||1440)">
             </div>
           </div>
           <div class="row2">
@@ -1387,11 +1387,11 @@ function renderSequenceStepHtml(st, si) {
     `;
   }
   if (st.type === "createArtboard") {
-    const ab = st.artboard || { width: 1080, height: 1350, slides: 1, gap: 100, target: "currentDoc", carouselMode: "seamless" };
+    const ab = st.artboard || { width: 1080, height: 1440, slides: 1, gap: 100, target: "currentDoc", carouselMode: "seamless" };
     inner += `
       <div class="row3">
         <div class="field"><label>W (px)</label><input type="number" value="${ab.width}" oninput="updateStepArtboard(${si},'width',Number(this.value)||1080)"></div>
-        <div class="field"><label>H (px)</label><input type="number" value="${ab.height}" oninput="updateStepArtboard(${si},'height',Number(this.value)||1350)"></div>
+        <div class="field"><label>H (px)</label><input type="number" value="${ab.height}" oninput="updateStepArtboard(${si},'height',Number(this.value)||1440)"></div>
         <div class="field"><label>Slides</label><input type="number" value="${ab.slides||1}" oninput="updateStepArtboard(${si},'slides',Math.max(1,Number(this.value)||1))"></div>
       </div>
     `;
@@ -1542,7 +1542,7 @@ function renderArtboardEditor() {
       </div>
       <div class="field">
         <label>Tinggi (px)</label>
-        <input type="number" min="16" max="16000" value="${cur.height}" oninput="if(this.value!=='') updateTemplateField('height', Math.max(16, Number(this.value)||1350))">
+        <input type="number" min="16" max="16000" value="${cur.height}" oninput="if(this.value!=='') updateTemplateField('height', Math.max(16, Number(this.value)||1440))">
       </div>
     </div>
     <div class="row2">
@@ -1600,7 +1600,7 @@ function addNewArtboardTemplate() {
     name: "Custom Size",
     category: "Custom",
     width: 1080,
-    height: 1350,
+    height: 1440,
     slides: 1,
     gap: 100,
     target: "currentDoc",
@@ -1759,7 +1759,7 @@ function updateActionField(field, value) {
   t.action[field] = value;
   if (field === "type") {
     if (value === "createArtboard" && !t.action.artboard) {
-      t.action.artboard = { width: 1080, height: 1350, slides: 1, gap: 100, target: "currentDoc", carouselMode: "seamless" };
+      t.action.artboard = { width: 1080, height: 1440, slides: 1, gap: 100, target: "currentDoc", carouselMode: "seamless" };
     }
     if (value === "sequence" && !t.action.steps) {
       t.action.steps = [{ type: "keystroke", key: ".", modifiers: ["cmd", "shift"] }];
@@ -1773,7 +1773,7 @@ function updateActionField(field, value) {
 function updateArtboardSpec(field, value) {
   const t = getEditingTarget();
   if (!t || !t.action) return;
-  if (!t.action.artboard) t.action.artboard = { width: 1080, height: 1350, slides: 1, gap: 100, target: "currentDoc", carouselMode: "seamless" };
+  if (!t.action.artboard) t.action.artboard = { width: 1080, height: 1440, slides: 1, gap: 100, target: "currentDoc", carouselMode: "seamless" };
   const hadMulti = (t.action.artboard.slides || 1) > 1;
   t.action.artboard[field] = value;
   const hasMulti = (t.action.artboard.slides || 1) > 1;
@@ -1856,7 +1856,7 @@ function updateStepMenuPaths(idx, raw) {
 function updateStepArtboard(idx, field, value) {
   const st = getEditingTarget()?.action?.steps?.[idx];
   if (!st) return;
-  if (!st.artboard) st.artboard = { width: 1080, height: 1350, slides: 1, gap: 100, target: "currentDoc", carouselMode: "seamless" };
+  if (!st.artboard) st.artboard = { width: 1080, height: 1440, slides: 1, gap: 100, target: "currentDoc", carouselMode: "seamless" };
   st.artboard[field] = value;
 }
 
