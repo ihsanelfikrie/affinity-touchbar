@@ -440,20 +440,22 @@ final class ActionExecutor {
 
     func triggerGoldenRatioScaleUp(targetPID: pid_t?) {
         let step = AffinityAction(type: .keystroke, key: ".", modifiers: ["cmd", "shift"])
-        let seq = AffinityAction(type: .sequence, hudLabel: "Font × 1.618 (Golden Ratio)", steps: [step, step, step], stepDelayMs: 30)
+        let steps = Array(repeating: step, count: 8)
+        let seq = AffinityAction(type: .sequence, hudLabel: "Font * 1.618 (Golden Ratio)", steps: steps, stepDelayMs: 22)
         execute(seq, targetPID: targetPID, symbolHint: "arrow.up.right")
     }
 
     func triggerGoldenRatioScaleDown(targetPID: pid_t?) {
         let step = AffinityAction(type: .keystroke, key: ",", modifiers: ["cmd", "shift"])
-        let seq = AffinityAction(type: .sequence, hudLabel: "Font ÷ 1.618 (Golden Ratio)", steps: [step, step, step], stepDelayMs: 30)
+        let steps = Array(repeating: step, count: 8)
+        let seq = AffinityAction(type: .sequence, hudLabel: "Font / 1.618 (Golden Ratio)", steps: steps, stepDelayMs: 22)
         execute(seq, targetPID: targetPID, symbolHint: "arrow.down.right")
     }
 
     func triggerDuplicateGoldenRatioDown(targetPID: pid_t?) {
         let dup = AffinityAction(type: .keystroke, key: "j", modifiers: ["cmd"])
         let step = AffinityAction(type: .keystroke, key: ",", modifiers: ["cmd", "shift"])
-        let seq = AffinityAction(type: .sequence, hudLabel: "Duplikat Font ÷ 1.618", steps: [dup, step, step, step], stepDelayMs: 65)
+        let seq = AffinityAction(type: .sequence, hudLabel: "Duplikat Font / 1.618", steps: [dup] + Array(repeating: step, count: 8), stepDelayMs: 28)
         execute(seq, targetPID: targetPID, symbolHint: "plus.square.on.square")
     }
 

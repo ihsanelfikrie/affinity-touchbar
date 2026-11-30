@@ -23,11 +23,14 @@ Adobe Photoshop shipped contextual Touch Bar sliders for brush size, opacity, an
 - **Compatible Across All Touch Bar MacBooks**:
   - **Intel 2016–2019 (Software Esc)** & **Intel 2019 16" / 2020 13" / Apple Silicon M1 & M2 (Physical Esc)**: Automatically adjusts layout width for models with software `Esc`, and offers both **Standard (`placement = 0`)** and **Full-Width Expanded (`placement = 1`)** layouts (automatically adding a compact `esc` key on software-Esc models in expanded mode).
   - **macOS 10.15 Catalina through macOS 27+**: SF Symbols use `@available(macOS 11.0, *)` with clean text fallbacks on Catalina, plus legacy `presentSystemModalFunctionBar` fallback in [TouchBarBridge.swift](Sources/TouchBarBridge.swift).
+- **Scrollable Touch Bar with Pinned Sliders**:
+  - Horizontally scrollable action ribbon (`NSScrollView`) lets you pack dozens of tools, studios, vector booleans, and artboard presets directly onto the Touch Bar (with optional Popover Overflow mode in Dashboard settings).
+  - Continuous sliders (**Brush Size**, **Font Size**, **Opacity**) remain **pinned stationary outside** the scroll strip so dragging sliders never triggers accidental horizontal Touch Bar scrolling.
 - **Smooth Brush & Typography Controls**:
-  - Direct-touch infinite **Brush Size** jog scrubber (`[` / `]`, customizable sensitivity) with zero `NSScrollView` jitter.
+  - Direct-touch infinite **Brush Size** jog scrubber (`[` / `]`, customizable sensitivity) with zero jitter.
   - Buffer-safe **1–100% Opacity** slider (`120ms` debounce + 2-digit keystroke burst) so exact percentages (`37%`, `65%`, `100%`) land accurately in Affinity.
-  - Direct-touch **Font Size** jog scrubber (`Cmd+Shift+,/.`, tap edges for ±1pt precise steps) + **Golden Ratio (`1.618`)** Touch Bar & Affinity-only global shortcuts (`Ctrl+Opt+↑` = `×1.618`, `Ctrl+Opt+↓` = `÷1.618`, `Ctrl+Opt+D` = Duplicate + `÷1.618`, `Ctrl+Opt+←/→` = Font step).
-  - Exact decimal `1.618` Affinity v3 JS scripts also bundled in [AffinityScripts/](AffinityScripts).
+  - Direct-touch **Font Size** jog scrubber (`Cmd+Shift+,/.`, tap edges for ±1pt precise steps) + **Golden Ratio (`1.618`)** Touch Bar & Affinity-only global shortcuts (`Ctrl+Opt+↑` = `*1.618`, `Ctrl+Opt+↓` = `/1.618`, `Ctrl+Opt+D` = Duplicate + `/1.618`, `Ctrl+Opt+←/→` = Font step).
+  - Exact 2-decimal `* 1.618` and `/ 1.618` Affinity v3 JS scripts (e.g. `10 pt / 1.618 = 6.18 pt`, `6.18 pt * 1.618 = 10 pt`) bundled in [AffinityScripts/](AffinityScripts).
 - **On-Screen Mini HUD & Auto-Sleep Recovery**: Subtle translucent confirmation pill and automatic Touch Bar restoration after Mac sleep/wake.
 
 ## Requirements

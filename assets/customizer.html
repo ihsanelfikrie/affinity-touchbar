@@ -658,6 +658,10 @@
         <input id="cfgBrushStep" type="range" min="3" max="13" step="0.5" oninput="updateGlobalSettings()">
       </div>
       <div class="check-row">
+        <input id="cfgScrollEnabled" type="checkbox" onchange="updateGlobalSettings()">
+        <label for="cfgScrollEnabled">Aktifkan Scroll Horizontal di Touch Bar (muat banyak tombol; Slider Brush/Font/Opacity tetap diam tidak ikut geser)</label>
+      </div>
+      <div class="check-row">
         <input id="cfgShowHUD" type="checkbox" onchange="updateGlobalSettings()">
         <label for="cfgShowHUD">Tampilkan HUD notifikasi mini di bawah layar saat slider/tombol ditekan</label>
       </div>
@@ -667,7 +671,7 @@
       </div>
       <div class="check-row">
         <input id="cfgTextHotkeys" type="checkbox" onchange="updateGlobalSettings()">
-        <label for="cfgTextHotkeys">Aktifkan Shortcut Tipografi saat Affinity aktif (⌃⌥↑ ×1.618, ⌃⌥↓ ÷1.618, ⌃⌥D Duplikat+÷1.618, ⌃⌥←/→ Font)</label>
+        <label for="cfgTextHotkeys">Aktifkan Shortcut Tipografi saat Affinity aktif (⌃⌥↑ *1.618, ⌃⌥↓ /1.618, ⌃⌥D Duplikat+/1.618, ⌃⌥←/→ Font)</label>
       </div>
     </div>
 
@@ -750,10 +754,10 @@ const CATALOG = [
   { group: "Brush & Pixel", title: "New Mask Layer", kind: "button", btnTitle: "Mask", sfSymbol: "circle.lefthalf.filled", action: { type: "menu", menuPaths: [["Pixel", "New Mask Layer", "Mask Layer"], ["Layer", "New Mask Layer"]], fallbackTitles: ["Mask Layer", "New Mask Layer"], hudLabel: "New Mask Layer" } },
   { group: "Brush & Pixel", title: "Deselect (Cmd+D)", kind: "button", btnTitle: "Desel", sfSymbol: "xmark.square", action: { type: "keystroke", key: "d", modifiers: ["cmd"], hudLabel: "Deselect" } },
 
-  { group: "Typography & 1.618", title: "Font Size Scrubber", kind: "fontSizeSlider", width: 114 },
-  { group: "Typography & 1.618", title: "Font × 1.618 (Golden Ratio)", kind: "button", btnTitle: "×1.6", action: { type: "sequence", hudLabel: "Font × 1.618", stepDelayMs: 30, steps: [{ type: "keystroke", key: ".", modifiers: ["cmd", "shift"] }, { type: "keystroke", key: ".", modifiers: ["cmd", "shift"] }, { type: "keystroke", key: ".", modifiers: ["cmd", "shift"] }] } },
-  { group: "Typography & 1.618", title: "Font ÷ 1.618 (Golden Ratio)", kind: "button", btnTitle: "÷1.6", action: { type: "sequence", hudLabel: "Font ÷ 1.618", stepDelayMs: 30, steps: [{ type: "keystroke", key: ",", modifiers: ["cmd", "shift"] }, { type: "keystroke", key: ",", modifiers: ["cmd", "shift"] }, { type: "keystroke", key: ",", modifiers: ["cmd", "shift"] }] } },
-  { group: "Typography & 1.618", title: "Duplikat Font + ÷ 1.618", kind: "button", btnTitle: "Dup÷φ", action: { type: "sequence", hudLabel: "Duplikat Font ÷ 1.618", stepDelayMs: 65, steps: [{ type: "keystroke", key: "j", modifiers: ["cmd"] }, { type: "keystroke", key: ",", modifiers: ["cmd", "shift"] }, { type: "keystroke", key: ",", modifiers: ["cmd", "shift"] }, { type: "keystroke", key: ",", modifiers: ["cmd", "shift"] }] } },
+  { group: "Typography & 1.618", title: "Font Size Scrubber", kind: "fontSizeSlider", width: 108 },
+  { group: "Typography & 1.618", title: "Font * 1.618 (Golden Ratio)", kind: "button", btnTitle: "*1.618", width: 52, action: { type: "sequence", hudLabel: "Font * 1.618", stepDelayMs: 22, steps: Array.from({length:8}, ()=>({ type: "keystroke", key: ".", modifiers: ["cmd", "shift"] })) } },
+  { group: "Typography & 1.618", title: "Font / 1.618 (Golden Ratio)", kind: "button", btnTitle: "/1.618", width: 52, action: { type: "sequence", hudLabel: "Font / 1.618", stepDelayMs: 22, steps: Array.from({length:8}, ()=>({ type: "keystroke", key: ",", modifiers: ["cmd", "shift"] })) } },
+  { group: "Typography & 1.618", title: "Duplikat Font + / 1.618", kind: "button", btnTitle: "Dup/1.6", width: 58, action: { type: "sequence", hudLabel: "Duplikat Font / 1.618", stepDelayMs: 28, steps: [{ type: "keystroke", key: "j", modifiers: ["cmd"] }, ...Array.from({length:8}, ()=>({ type: "keystroke", key: ",", modifiers: ["cmd", "shift"] }))] } },
 
   { group: "Studios Affinity", title: "Vector Studio", kind: "button", btnTitle: "Vec", sfSymbol: "pentagon", action: { type: "menu", menuPaths: [["Window", "Vector"], ["Affinity", "Studios", "Vector"]], fallbackTitles: ["Vector", "Designer Persona"], hudLabel: "Studio: Vector" } },
   { group: "Studios Affinity", title: "Pixel Studio", kind: "button", btnTitle: "Pix", sfSymbol: "paintbrush.pointed", action: { type: "menu", menuPaths: [["Window", "Pixel"], ["Affinity", "Studios", "Pixel"]], fallbackTitles: ["Pixel", "Pixel Persona"], hudLabel: "Studio: Pixel" } },
@@ -824,6 +828,7 @@ function normalizeConfig() {
   if (!config.artboardTemplates) config.artboardTemplates = [];
   if (config.brushStepPoints == null) config.brushStepPoints = 6.5;
   if (config.showControlStripTray == null) config.showControlStripTray = true;
+  if (config.scrollEnabled == null) config.scrollEnabled = true;
 }
 
 function renderHeader() {
@@ -914,55 +919,91 @@ function renderPreview() {
   const ctrlsEl = document.createElement("div");
   ctrlsEl.className = "tb-controls";
   const mode = config.modes[selectedModeIdx];
+  const isScrollMode = config.scrollEnabled !== false;
+  const isSliderKind = (k) => ["brushSizeSlider","fontSizeSlider","opacitySlider","flowSlider"].includes(k);
   let used = 0;
+  let totalScrollDoc = 0;
   let overflowCount = 0;
 
-  if (mode) {
-    mode.items.forEach((ctrl, idx) => {
-      const w = estWidth(ctrl);
-      if (used + w > maxWidth && used > 0) {
-        overflowCount++;
-        return;
-      }
-      used += w + 6;
+  const appendPreviewCtrl = (parent, ctrl, idx, isFlattened = false) => {
+    const w = estWidth(ctrl);
+    if (ctrl.kind === "divider") {
+      const dv = document.createElement("div");
+      dv.className = "tb-divider";
+      if (idx >= 0) dv.onclick = () => selectItem(idx);
+      parent.appendChild(dv);
+    } else if (isSliderKind(ctrl.kind)) {
+      const sld = document.createElement("div");
+      sld.className = "tb-slider" + (idx === selectedItemIdx ? " selected" : "");
+      sld.style.width = w + "px";
+      sld.innerHTML = `<span style="font-weight:700;color:${mode.accentHex || '#3b82f6'}">${escapeHtml(ctrl.title || ctrl.kind)}</span><div class="tb-slider-track"><div class="tb-slider-knob"></div></div>`;
+      if (idx >= 0) sld.onclick = () => selectItem(idx);
+      parent.appendChild(sld);
+    } else if (ctrl.kind === "segmentedGroup") {
+      const seg = document.createElement("div");
+      seg.className = "tb-seg" + (idx === selectedItemIdx ? " selected" : "");
+      (ctrl.subItems || []).forEach(sub => {
+        const part = document.createElement("div");
+        part.className = "tb-seg-part";
+        part.textContent = sub.title || "•";
+        seg.appendChild(part);
+      });
+      if (idx >= 0) seg.onclick = () => selectItem(idx);
+      parent.appendChild(seg);
+    } else {
+      const btn = document.createElement("div");
+      btn.className = "tb-btn" + (idx === selectedItemIdx ? " selected" : "");
+      if (ctrl.tintHex) btn.style.background = ctrl.tintHex;
+      btn.textContent = (ctrl.iconOnly || !ctrl.title) ? (ctrl.sfSymbol ? "★" : "•") : ctrl.title + (!isFlattened && ctrl.kind === "popoverGroup" ? " ▾" : "");
+      if (idx >= 0) btn.onclick = () => selectItem(idx);
+      parent.appendChild(btn);
+    }
+  };
 
-      if (ctrl.kind === "divider") {
-        const dv = document.createElement("div");
-        dv.className = "tb-divider";
-        dv.onclick = () => selectItem(idx);
-        ctrlsEl.appendChild(dv);
-      } else if (ctrl.kind === "brushSizeSlider" || ctrl.kind === "fontSizeSlider" || ctrl.kind === "opacitySlider" || ctrl.kind === "flowSlider") {
-        const sld = document.createElement("div");
-        sld.className = "tb-slider" + (idx === selectedItemIdx ? " selected" : "");
-        sld.style.width = w + "px";
-        sld.innerHTML = `<span style="font-weight:700;color:${mode.accentHex || '#3b82f6'}">${escapeHtml(ctrl.title || ctrl.kind)}</span><div class="tb-slider-track"><div class="tb-slider-knob"></div></div>`;
-        sld.onclick = () => selectItem(idx);
-        ctrlsEl.appendChild(sld);
-      } else if (ctrl.kind === "segmentedGroup") {
-        const seg = document.createElement("div");
-        seg.className = "tb-seg" + (idx === selectedItemIdx ? " selected" : "");
-        (ctrl.subItems || []).forEach(sub => {
-          const part = document.createElement("div");
-          part.className = "tb-seg-part";
-          part.textContent = sub.title || "•";
-          seg.appendChild(part);
+  if (mode) {
+    if (isScrollMode) {
+      let pinnedW = 0;
+      const scrollQueue = [];
+      mode.items.forEach((ctrl, idx) => {
+        if (isSliderKind(ctrl.kind)) {
+          appendPreviewCtrl(ctrlsEl, ctrl, idx);
+          pinnedW += estWidth(ctrl) + 6;
+        } else if (ctrl.kind === "popoverGroup" && (ctrl.subItems || []).length > 0) {
+          if (scrollQueue.length > 0) scrollQueue.push({ ctrl: { kind: "divider", width: 8 }, idx });
+          ctrl.subItems.forEach(s => scrollQueue.push({ ctrl: s, idx }));
+        } else {
+          scrollQueue.push({ ctrl, idx });
+        }
+      });
+      if (scrollQueue.length > 0) {
+        const scrollWrap = document.createElement("div");
+        const maxScrollW = Math.max(100, maxWidth - pinnedW);
+        scrollWrap.style.cssText = `display:flex;align-items:center;gap:5px;max-width:${maxScrollW}px;overflow-x:auto;padding:0 3px;border-left:1px dashed rgba(255,255,255,0.18);`;
+        scrollQueue.forEach(entry => {
+          appendPreviewCtrl(scrollWrap, entry.ctrl, entry.idx, true);
+          totalScrollDoc += estWidth(entry.ctrl) + 5;
         });
-        seg.onclick = () => selectItem(idx);
-        ctrlsEl.appendChild(seg);
+        ctrlsEl.appendChild(scrollWrap);
+        used = Math.min(pinnedW + totalScrollDoc, maxWidth);
       } else {
-        const btn = document.createElement("div");
-        btn.className = "tb-btn" + (idx === selectedItemIdx ? " selected" : "");
-        if (ctrl.tintHex) btn.style.background = ctrl.tintHex;
-        btn.textContent = (ctrl.iconOnly || !ctrl.title) ? (ctrl.sfSymbol ? "★" : "•") : ctrl.title + (ctrl.kind === "popoverGroup" ? " ▾" : "");
-        btn.onclick = () => selectItem(idx);
-        ctrlsEl.appendChild(btn);
+        used = pinnedW;
       }
-    });
-    if (overflowCount > 0) {
-      const ob = document.createElement("div");
-      ob.className = "tb-overflow-badge";
-      ob.textContent = `⋯ +${overflowCount}`;
-      ctrlsEl.appendChild(ob);
+    } else {
+      mode.items.forEach((ctrl, idx) => {
+        const w = estWidth(ctrl);
+        if (used + w > maxWidth && used > 0) {
+          overflowCount++;
+          return;
+        }
+        used += w + 6;
+        appendPreviewCtrl(ctrlsEl, ctrl, idx);
+      });
+      if (overflowCount > 0) {
+        const ob = document.createElement("div");
+        ob.className = "tb-overflow-badge";
+        ob.textContent = `⋯ +${overflowCount}`;
+        ctrlsEl.appendChild(ob);
+      }
     }
   }
   wrap.appendChild(ctrlsEl);
@@ -976,8 +1017,10 @@ function renderPreview() {
   utils.innerHTML = `<div class="tb-util-btn">↩</div><div class="tb-util-btn">↪</div><div class="tb-util-btn">⌄</div>`;
   wrap.appendChild(utils);
 
-  const overTxt = overflowCount > 0 ? ` (${overflowCount} masuk popover)` : " (Muat tanpa scroll)";
-  document.getElementById("widthInfo").textContent = `Layout: ${isExpanded ? "Full-Width Expanded" : "Standard"} • Terpakai ${Math.round(used)} / ${maxWidth} pt${overTxt}`;
+  const modeNote = isScrollMode
+    ? ` • Scroll Strip ${Math.round(totalScrollDoc)}pt ${totalScrollDoc > Math.max(92, maxWidth - 200) ? "(⇄ Swipe untuk lihat semua)" : ""}`
+    : (overflowCount > 0 ? ` (${overflowCount} masuk popover)` : " (Muat tanpa scroll)");
+  document.getElementById("widthInfo").textContent = `Layout: ${isExpanded ? "Full-Width Expanded" : "Standard"} • Terpakai ${Math.round(used)} / ${maxWidth} pt${modeNote}`;
 }
 
 function renderModeList() {
@@ -1233,8 +1276,9 @@ function renderInspector() {
           <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;">
             <strong style="font-size:12px;">Urutan Step Makro (${act.steps.length})</strong>
             <div style="display:flex;gap:4px;">
-              <button class="small" onclick="fillGoldenExample('up')">×1.618</button>
-              <button class="small" onclick="fillGoldenExample('dup')">Dup÷1.618</button>
+              <button class="small" onclick="fillGoldenExample('up')">*1.618</button>
+              <button class="small" onclick="fillGoldenExample('down')">/1.618</button>
+              <button class="small" onclick="fillGoldenExample('dup')">Dup/1.6</button>
               <button class="small primary" onclick="addSequenceStep()">+ Step</button>
             </div>
           </div>
@@ -1820,22 +1864,20 @@ function fillGoldenExample(which) {
   const t = getEditingTarget();
   if (!t || !t.action) return;
   if (which === "up") {
-    t.action.stepDelayMs = 30;
-    t.action.steps = [
-      { type: "keystroke", key: ".", modifiers: ["cmd", "shift"] },
-      { type: "keystroke", key: ".", modifiers: ["cmd", "shift"] },
-      { type: "keystroke", key: ".", modifiers: ["cmd", "shift"] }
-    ];
-    t.action.hudLabel = t.action.hudLabel || "Font × 1.618";
+    t.action.stepDelayMs = 22;
+    t.action.steps = Array.from({ length: 8 }, () => ({ type: "keystroke", key: ".", modifiers: ["cmd", "shift"] }));
+    t.action.hudLabel = "Font * 1.618";
+  } else if (which === "down") {
+    t.action.stepDelayMs = 22;
+    t.action.steps = Array.from({ length: 8 }, () => ({ type: "keystroke", key: ",", modifiers: ["cmd", "shift"] }));
+    t.action.hudLabel = "Font / 1.618";
   } else {
-    t.action.stepDelayMs = 65;
+    t.action.stepDelayMs = 28;
     t.action.steps = [
       { type: "keystroke", key: "j", modifiers: ["cmd"] },
-      { type: "keystroke", key: ",", modifiers: ["cmd", "shift"] },
-      { type: "keystroke", key: ",", modifiers: ["cmd", "shift"] },
-      { type: "keystroke", key: ",", modifiers: ["cmd", "shift"] }
+      ...Array.from({ length: 8 }, () => ({ type: "keystroke", key: ",", modifiers: ["cmd", "shift"] }))
     ];
-    t.action.hudLabel = t.action.hudLabel || "Duplikat Font ÷ 1.618";
+    t.action.hudLabel = "Duplikat Font / 1.618";
   }
   renderAll();
 }
@@ -2101,6 +2143,7 @@ function renderSettings() {
   document.getElementById("cfgPlacement").value = String(config.placement || 0);
   document.getElementById("cfgBrushStep").value = String(config.brushStepPoints ?? 6.5);
   document.getElementById("brushStepLbl").textContent = String(config.brushStepPoints ?? 6.5);
+  document.getElementById("cfgScrollEnabled").checked = config.scrollEnabled !== false;
   document.getElementById("cfgShowHUD").checked = !!config.showHUD;
   document.getElementById("cfgShowTray").checked = config.showControlStripTray !== false;
   document.getElementById("cfgTextHotkeys").checked = config.enableTextHotkeys !== false;
@@ -2125,6 +2168,7 @@ function updateGlobalSettings() {
   config.placement = Number(document.getElementById("cfgPlacement").value);
   config.brushStepPoints = Number(document.getElementById("cfgBrushStep").value);
   document.getElementById("brushStepLbl").textContent = String(config.brushStepPoints);
+  config.scrollEnabled = document.getElementById("cfgScrollEnabled").checked;
   config.showHUD = document.getElementById("cfgShowHUD").checked;
   config.showControlStripTray = document.getElementById("cfgShowTray").checked;
   config.enableTextHotkeys = document.getElementById("cfgTextHotkeys").checked;

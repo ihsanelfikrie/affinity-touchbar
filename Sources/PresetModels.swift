@@ -119,6 +119,7 @@ struct PresetConfig: Codable {
     var brushStepPoints: Double?
     var showControlStripTray: Bool?
     var enableTextHotkeys: Bool?
+    var scrollEnabled: Bool?
     var artboardTemplates: [ArtboardTemplate]?
     var modes: [TouchBarMode]
 
@@ -396,18 +397,22 @@ final class PresetStore {
         if decoded.artboardTemplates == nil {
             decoded.artboardTemplates = PresetConfig.defaultArtboardTemplates
         }
+        if decoded.scrollEnabled == nil {
+            decoded.scrollEnabled = true
+        }
         return decoded
     }
 
     private static func fallbackConfig() -> PresetConfig {
         PresetConfig(
-            version: 6,
+            version: 7,
             targetBundleIds: PresetConfig.defaultBundleIds,
             showHUD: true,
             placement: 0,
             brushStepPoints: 6.5,
             showControlStripTray: true,
             enableTextHotkeys: true,
+            scrollEnabled: true,
             artboardTemplates: PresetConfig.defaultArtboardTemplates,
             modes: [
                 TouchBarMode(

@@ -165,7 +165,25 @@ private final class ActionSegmentedControl: NSSegmentedControl {
     var subControls: [TouchBarControl] = []
 }
 
-/// Manages a compact, stationary, flicker-free system-modal NSTouchBar for Affinity.
+private final class TouchBarStripScrollView: NSScrollView {
+    override init(frame frameRect: NSRect) {
+        super.init(frame: frameRect)
+        hasHorizontalScroller = false
+        hasVerticalScroller = false
+        drawsBackground = false
+        backgroundColor = .clear
+        borderType = .noBorder
+        horizontalScrollElasticity = .automatic
+        verticalScrollElasticity = .none
+        usesPredominantAxisScrolling = true
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+}
+
+/// Manages a compact, flicker-free system-modal NSTouchBar for Affinity with horizontal scrolling & pinned sliders.
 final class TouchBarController: NSObject, NSTouchBarDelegate {
     private let store: PresetStore
     private let executor: ActionExecutor
@@ -182,10 +200,14 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
     private var reassertWorkItem: DispatchWorkItem?
 
     private var itemConfigMap: [NSTouchBarItem.Identifier: TouchBarControl] = [:]
+    private var scrollControlsForIdentifier: [NSTouchBarItem.Identifier: ([TouchBarControl], CGFloat)] = [:]
+    private var barRevision: Int = 0
+    private var flowModalTouchBar: NSTouchBar?
     private var activeSliderValues: [String: Int] = ["opacity": 100, "flow": 100]
     private weak var opacityValueLabel: NSTextField?
     private weak var flowPopoverValueLabel: NSTextField?
     private weak var flowPopoverItem: NSPopoverTouchBarItem?
+    private weak var flowScrollButton: NSButton?
 
     var isPreviewPinned: Bool = false {
         didSet { updateVisibility() }
@@ -201,6 +223,8 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
         static let utilities = NSTouchBarItem.Identifier("com.ihsanelfikrie.AffinityTouchBar.utilities")
         static let overflow = NSTouchBarItem.Identifier("com.ihsanelfikrie.AffinityTouchBar.overflow")
         static let flowSliderItem = NSTouchBarItem.Identifier("com.ihsanelfikrie.AffinityTouchBar.flowSlider")
+        static let flowDoneItem = NSTouchBarItem.Identifier("com.ihsanelfikrie.AffinityTouchBar.flowDone")
+        static let scrollPrefix = "com.ihsanelfikrie.AffinityTouchBar.scroll."
         static let itemPrefix = "com.ihsanelfikrie.AffinityTouchBar.ctrl."
         static let popPrefix = "com.ihsanelfikrie.AffinityTouchBar.pop."
     }
@@ -237,6 +261,7 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
     }
 
     func reloadPresets() {
+        barRevision += 1
         if !store.config.modes.contains(where: { $0.id == activeModeId }) {
             activeModeId = store.config.modes.first?.id ?? "studios"
         }
@@ -373,8 +398,28 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
         return bar
     }
 
+    private func isContinuousSlider(_ kind: ControlKind) -> Bool {
+        kind == .brushSizeSlider || kind == .fontSizeSlider || kind == .opacitySlider || kind == .flowSlider
+    }
+
+    static func flattenedScrollControls(from items: [TouchBarControl]) -> [TouchBarControl] {
+        var result: [TouchBarControl] = []
+        for ctrl in items {
+            if ctrl.kind == .popoverGroup, let subs = ctrl.subItems, !subs.isEmpty {
+                if !result.isEmpty && result.last?.kind != .divider {
+                    result.append(TouchBarControl(id: "sep_\(ctrl.id)", kind: .divider, title: "|", width: 8))
+                }
+                result.append(contentsOf: subs)
+            } else {
+                result.append(ctrl)
+            }
+        }
+        return result
+    }
+
     private func computeIdentifiersAndRegisterItems() -> [NSTouchBarItem.Identifier] {
         itemConfigMap.removeAll()
+        scrollControlsForIdentifier.removeAll()
         var identifiers: [NSTouchBarItem.Identifier] = []
 
         if store.config.placement == 1 && !TouchBarHardware.hasPhysicalEscapeKey {
@@ -384,35 +429,65 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
         identifiers.append(.flexibleSpace)
 
         if let mode = currentMode() {
-            var usedWidth: CGFloat = 0
             let maxCenterWidth = TouchBarHardware.recommendedCenterWidth(placement: store.config.placement)
-            var overflowItems: [TouchBarControl] = []
+            let useScroll = store.config.scrollEnabled ?? true
 
-            for ctrl in mode.items {
-                let w = estimatedWidth(for: ctrl)
-                if usedWidth + w <= maxCenterWidth || (overflowItems.isEmpty && usedWidth == 0) {
-                    let id = NSTouchBarItem.Identifier("\(IDs.itemPrefix)\(mode.id).\(ctrl.id)")
-                    itemConfigMap[id] = ctrl
-                    identifiers.append(id)
-                    usedWidth += w + 6
-                } else {
-                    overflowItems.append(ctrl)
+            if useScroll {
+                let pinnedSliders = mode.items.filter { isContinuousSlider($0.kind) }
+                let otherItems = mode.items.filter { !isContinuousSlider($0.kind) }
+                var pinnedWidth: CGFloat = 0
+
+                for slider in pinnedSliders {
+                    let w = estimatedWidth(for: slider)
+                    if pinnedWidth + w <= maxCenterWidth || pinnedWidth == 0 {
+                        let id = NSTouchBarItem.Identifier("\(IDs.itemPrefix)\(mode.id).r\(barRevision).\(slider.id)")
+                        itemConfigMap[id] = slider
+                        identifiers.append(id)
+                        pinnedWidth += w + 6
+                    }
                 }
-            }
 
-            if !overflowItems.isEmpty {
-                let overflowId = NSTouchBarItem.Identifier("\(IDs.overflow.rawValue).\(mode.id)")
-                let overflowCtrl = TouchBarControl(
-                    id: "overflow_\(mode.id)",
-                    kind: .popoverGroup,
-                    title: "",
-                    sfSymbol: "ellipsis",
-                    width: 34,
-                    iconOnly: true,
-                    subItems: overflowItems
-                )
-                itemConfigMap[overflowId] = overflowCtrl
-                identifiers.append(overflowId)
+                let scrollItems = Self.flattenedScrollControls(from: otherItems)
+                if !scrollItems.isEmpty {
+                    let spacing: CGFloat = 5
+                    let totalDocWidth = scrollItems.reduce(CGFloat(0)) { $0 + estimatedWidth(for: $1) + spacing }
+                        - spacing + 8
+                    let remainingWidth = max(92, maxCenterWidth - pinnedWidth)
+                    let viewportWidth = min(max(44, totalDocWidth), remainingWidth)
+                    let scrollId = NSTouchBarItem.Identifier("\(IDs.scrollPrefix)\(mode.id).r\(barRevision)")
+                    scrollControlsForIdentifier[scrollId] = (scrollItems, viewportWidth)
+                    identifiers.append(scrollId)
+                }
+            } else {
+                var usedWidth: CGFloat = 0
+                var overflowItems: [TouchBarControl] = []
+
+                for ctrl in mode.items {
+                    let w = estimatedWidth(for: ctrl)
+                    if usedWidth + w <= maxCenterWidth || (overflowItems.isEmpty && usedWidth == 0) {
+                        let id = NSTouchBarItem.Identifier("\(IDs.itemPrefix)\(mode.id).r\(barRevision).\(ctrl.id)")
+                        itemConfigMap[id] = ctrl
+                        identifiers.append(id)
+                        usedWidth += w + 6
+                    } else {
+                        overflowItems.append(ctrl)
+                    }
+                }
+
+                if !overflowItems.isEmpty {
+                    let overflowId = NSTouchBarItem.Identifier("\(IDs.overflow.rawValue).\(mode.id).r\(barRevision)")
+                    let overflowCtrl = TouchBarControl(
+                        id: "overflow_\(mode.id)",
+                        kind: .popoverGroup,
+                        title: "",
+                        sfSymbol: "ellipsis",
+                        width: 34,
+                        iconOnly: true,
+                        subItems: overflowItems
+                    )
+                    itemConfigMap[overflowId] = overflowCtrl
+                    identifiers.append(overflowId)
+                }
             }
         }
 
@@ -475,11 +550,114 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
             return makeFlowSliderTouchBarItem(identifier: identifier)
         }
 
+        if identifier == IDs.flowDoneItem {
+            let item = NSCustomTouchBarItem(identifier: identifier)
+            let doneBtn = NSButton(title: "✓ Kembali", target: self, action: #selector(closeFlowSheet))
+            doneBtn.bezelStyle = .rounded
+            doneBtn.bezelColor = NSColor(hex: currentMode()?.accentHex ?? "#7C3AED") ?? .systemPurple
+            doneBtn.font = NSFont.systemFont(ofSize: 11, weight: .semibold)
+            doneBtn.translatesAutoresizingMaskIntoConstraints = false
+            doneBtn.heightAnchor.constraint(equalToConstant: 30).isActive = true
+            doneBtn.widthAnchor.constraint(equalToConstant: 82).isActive = true
+            item.view = doneBtn
+            return item
+        }
+
+        if let (scrollItems, viewportWidth) = scrollControlsForIdentifier[identifier] {
+            return makeScrollStripItem(controls: scrollItems, viewportWidth: viewportWidth, identifier: identifier)
+        }
+
         if let ctrl = itemConfigMap[identifier] {
             return makeTouchBarItem(for: ctrl, identifier: identifier)
         }
 
         return nil
+    }
+
+    private func makeScrollStripItem(
+        controls: [TouchBarControl],
+        viewportWidth: CGFloat,
+        identifier: NSTouchBarItem.Identifier
+    ) -> NSTouchBarItem {
+        let item = NSCustomTouchBarItem(identifier: identifier)
+        let scrollView = TouchBarStripScrollView(frame: NSRect(x: 0, y: 0, width: viewportWidth, height: 30))
+        scrollView.translatesAutoresizingMaskIntoConstraints = false
+        scrollView.widthAnchor.constraint(equalToConstant: viewportWidth).isActive = true
+        scrollView.heightAnchor.constraint(equalToConstant: 30).isActive = true
+
+        let spacing: CGFloat = 5
+        var views: [NSView] = []
+        var totalContentWidth: CGFloat = 6
+
+        for ctrl in controls {
+            let view: NSView
+            switch ctrl.kind {
+            case .button:
+                view = makeActionButtonView(ctrl)
+            case .segmentedGroup:
+                view = makeSegmentedGroupView(ctrl)
+            case .flowPopoverSlider:
+                let currentFlow = activeSliderValues["flow"] ?? 100
+                let flwBtn = NSButton(title: "Flw \(currentFlow)%", target: self, action: #selector(openFlowSheet))
+                flwBtn.bezelStyle = .rounded
+                flwBtn.bezelColor = NSColor(white: 0.20, alpha: 1.0)
+                flwBtn.font = NSFont.systemFont(ofSize: 11, weight: .medium)
+                flwBtn.translatesAutoresizingMaskIntoConstraints = false
+                flwBtn.heightAnchor.constraint(equalToConstant: 30).isActive = true
+                flwBtn.widthAnchor.constraint(equalToConstant: CGFloat(ctrl.width ?? 68)).isActive = true
+                self.flowScrollButton = flwBtn
+                view = flwBtn
+            case .divider:
+                let box = NSBox()
+                box.boxType = .separator
+                box.translatesAutoresizingMaskIntoConstraints = false
+                box.widthAnchor.constraint(equalToConstant: 1).isActive = true
+                box.heightAnchor.constraint(equalToConstant: 20).isActive = true
+                view = box
+            default:
+                continue
+            }
+            views.append(view)
+            totalContentWidth += estimatedWidth(for: ctrl) + spacing
+        }
+        totalContentWidth = max(viewportWidth, totalContentWidth - spacing + 6)
+
+        let docContainer = NSView(frame: NSRect(x: 0, y: 0, width: totalContentWidth, height: 30))
+        docContainer.translatesAutoresizingMaskIntoConstraints = true
+
+        let stack = NSStackView(views: views)
+        stack.orientation = .horizontal
+        stack.alignment = .centerY
+        stack.spacing = spacing
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        docContainer.addSubview(stack)
+        NSLayoutConstraint.activate([
+            stack.leadingAnchor.constraint(equalTo: docContainer.leadingAnchor, constant: 2),
+            stack.topAnchor.constraint(equalTo: docContainer.topAnchor),
+            stack.bottomAnchor.constraint(equalTo: docContainer.bottomAnchor),
+            stack.trailingAnchor.constraint(lessThanOrEqualTo: docContainer.trailingAnchor, constant: -4)
+        ])
+        docContainer.layoutSubtreeIfNeeded()
+
+        scrollView.documentView = docContainer
+        item.view = scrollView
+        return item
+    }
+
+    @objc private func openFlowSheet() {
+        let bar = NSTouchBar()
+        bar.delegate = self
+        bar.defaultItemIdentifiers = [IDs.flowDoneItem, .flexibleSpace, IDs.flowSliderItem, .flexibleSpace]
+        flowModalTouchBar = bar
+        TouchBarBridge.presentSystemModal(bar, placement: Int64(store.config.placement), trayIdentifier: nil)
+    }
+
+    @objc private func closeFlowSheet() {
+        if let fbar = flowModalTouchBar {
+            TouchBarBridge.dismissSystemModal(fbar)
+            flowModalTouchBar = nil
+        }
+        presentBar(scheduleReassert: false)
     }
 
     private func currentMode() -> TouchBarMode? {
@@ -906,6 +1084,7 @@ final class TouchBarController: NSObject, NSTouchBarDelegate {
             activeSliderValues["flow"] = snapped
             flowPopoverValueLabel?.stringValue = "\(snapped)%"
             flowPopoverItem?.collapsedRepresentationLabel = "Flw \(snapped)%"
+            flowScrollButton?.title = "Flw \(snapped)%"
             executor.setFlowPercent(snapped, targetPID: monitor.state.frontmostPID)
         }
     }

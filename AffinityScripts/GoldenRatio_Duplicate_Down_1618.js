@@ -1,17 +1,26 @@
 'use strict';
 
-// Duplicates selected text node(s) below the original and divides font size by Golden Ratio (1.618).
+// Duplicates selected text node(s) below the original and divides font size by Golden Ratio (/ 1.618).
+// Example: 10 pt -> duplicate at 6.18 pt (and * 1.618 scales cleanly back to 10 pt).
 (() => {
     const { Document } = require('/document.js');
     const { DocumentCommand } = require('/commands.js');
     const { StoryDelta, GlyphAttDoubleType } = require('/storydelta.js');
     const { Selection, TextSelection } = require('/selections.js');
     const { Transform } = require('/geometry.js');
+    const { UnitType } = require('/units.js');
 
     const doc = Document.current;
     if (!doc) return;
     const nodes = doc.selection.nodes.filter(n => n.isTextNode).toArray();
     if (nodes.length === 0) return;
+
+    const pxToPt = doc.unitValueConverter.getConversionFactor(UnitType.Pixel, UnitType.Point);
+    const snapSize = (valPt) => {
+        const nearest = Math.round(valPt);
+        if (Math.abs(valPt - nearest) <= 0.03) return nearest;
+        return Math.round(valPt * 100) / 100;
+    };
 
     for (const orig of nodes) {
         const box = orig.spreadVisibleBox;
@@ -28,10 +37,12 @@
 
         const story = dup.storyInterface.story;
         if (story.length <= 0) continue;
-        const curPt = story.getGlyphAtts(0).height;
-        const targetPt = Math.max(1, Math.round((curPt / 1.618) * 10) / 10);
+        const curPx = story.getGlyphAtts(0).height;
+        const curPt = curPx * pxToPt;
+        const targetPt = Math.max(1, snapSize(curPt / 1.618));
+        const targetPx = targetPt / pxToPt;
         const sel = Selection.create(doc, dup);
         sel.addSubSelectionForNode(dup, TextSelection.create([dup.storyInterface.storyRange]));
-        doc.formatText(StoryDelta.createGlyphDouble(GlyphAttDoubleType.Height, targetPt), sel);
+        doc.formatText(StoryDelta.createGlyphDouble(GlyphAttDoubleType.Height, targetPx), sel);
     }
 })();
