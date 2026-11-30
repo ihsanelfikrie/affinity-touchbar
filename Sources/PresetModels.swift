@@ -21,6 +21,8 @@ enum ActionType: String, Codable {
     case shellScript
     case sequence
     case createArtboard
+    case createSafeArea
+    case affinityScript
 }
 
 struct ArtboardSpec: Codable {
@@ -35,6 +37,21 @@ struct ArtboardSpec: Codable {
     var resolvedGap: Double { max(0, gap) }
     var resolvedTarget: String { (target == "newDoc") ? "newDoc" : "currentDoc" }
     var resolvedCarouselMode: String { (carouselMode == "grid") ? "grid" : "seamless" }
+}
+
+struct SafeAreaSpec: Codable {
+    var preset: String // "reels916", "feed34", "square11", "carousel3x", "custom"
+    var width: Double
+    var height: Double
+    var marginTop: Double?
+    var marginRight: Double?
+    var marginBottom: Double?
+    var marginLeft: Double?
+    var columns: Int?
+    var rows: Int?
+    var lockLayer: Bool?
+
+    var resolvedLockLayer: Bool { lockLayer ?? true }
 }
 
 struct ArtboardTemplate: Codable {
@@ -63,6 +80,9 @@ final class AffinityAction: Codable {
     var steps: [AffinityAction]?
     var stepDelayMs: Int?
     var artboard: ArtboardSpec?
+    var safeArea: SafeAreaSpec?
+    var scriptName: String?
+    var scriptCode: String?
 
     init(
         type: ActionType,
@@ -75,7 +95,10 @@ final class AffinityAction: Codable {
         hudLabel: String? = nil,
         steps: [AffinityAction]? = nil,
         stepDelayMs: Int? = nil,
-        artboard: ArtboardSpec? = nil
+        artboard: ArtboardSpec? = nil,
+        safeArea: SafeAreaSpec? = nil,
+        scriptName: String? = nil,
+        scriptCode: String? = nil
     ) {
         self.type = type
         self.key = key
@@ -88,6 +111,9 @@ final class AffinityAction: Codable {
         self.steps = steps
         self.stepDelayMs = stepDelayMs
         self.artboard = artboard
+        self.safeArea = safeArea
+        self.scriptName = scriptName
+        self.scriptCode = scriptCode
     }
 }
 

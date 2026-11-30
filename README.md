@@ -17,9 +17,11 @@ Adobe Photoshop shipped contextual Touch Bar sliders for brush size, opacity, an
   - **Built-in Affinity Action Catalog**: Pick from 32+ ready-made Affinity actions, Artboard templates, sliders, studio switches, and adjustments.
   - **Raw JSON Studio**: Edit, format, validate, and apply full JSON configuration directly inside the app alongside Import / Export JSON.
   - **Test Live from Dashboard**: Test any action or Artboard template immediately against the running Affinity app.
-- **1-Tap Fast Artboard & Carousel Creator**:
-  - Dedicated **Artboard** mode on Touch Bar (`3:4`, `9:16`, `1:1`, `3×Car`, `All ▾`, `→AB`, `New…`) + **Artboard Templates** studio tab in the Dashboard.
-  - Create reusable single artboards (`IG Feed 3:4 1080×1440`, `Story 9:16`, `Square 1:1`, `YouTube 16:9`, `Print A4`, or custom `W × H`), **Seamless Carousels** (`3240×1440`), and **Multi-Frame Carousel Grids**, targeting either the active document or a new clipboard document.
+- **1-Tap Fast Artboard, Ordered Carousel & Safe Area Guides**:
+  - Dedicated **Artboard** mode on Touch Bar (`3:4`, `9:16`, `1:1`, `3×Car`, `Urut`, `Safe ▾`, `All ▾`, `→AB`, `New…`) + **Artboard Templates** studio tab in the Dashboard.
+  - Create reusable single artboards (`IG Feed 3:4 1080×1440`, `Story 9:16`, `Square 1:1`, `YouTube 16:9`, `Print A4`, or custom `W × H`), **Seamless Carousels** (`3240×1440`), and **Ordered Multi-Artboard Grids** (`5× Urut` producing separate `Slide 01`–`Slide 05` artboards).
+  - **Auto-Rename & Sort Artboards (`Urut` / `Rapikan Urut`)**: 1-tap script runner sorts artboards visually (top-to-bottom, left-to-right), renames them sequentially (`Slide 01`, `Slide 02`, ...), and syncs layer stack / PDF export order in one undo step.
+  - **1-Tap Safe Area Guide Generator (`Safe 3:4`, `Safe 9:16`, `Safe 1:1`, `Safe 3×`)**: Pastes crisp translucent danger zones, Reels/TikTok UI clearance, IG `1:1` profile grid crop preview, carousel fold dividers, and rule-of-thirds guides, then auto-groups & locks the overlay layer cleanly.
 - **Compatible Across All Touch Bar MacBooks**:
   - **Intel 2016–2019 (Software Esc)** & **Intel 2019 16" / 2020 13" / Apple Silicon M1 & M2 (Physical Esc)**: Automatically adjusts layout width for models with software `Esc`, and offers both **Standard (`placement = 0`)** and **Full-Width Expanded (`placement = 1`)** layouts (automatically adding a compact `esc` key on software-Esc models in expanded mode).
   - **macOS 10.15 Catalina through macOS 27+**: SF Symbols use `@available(macOS 11.0, *)` with clean text fallbacks on Catalina, plus legacy `presentSystemModalFunctionBar` fallback in [TouchBarBridge.swift](Sources/TouchBarBridge.swift).

@@ -721,6 +721,7 @@ const KNOWN_BUNDLES = [
 
 const QUICK_SYMBOLS = [
   "paintbrush.pointed", "rectangle.stack.badge.plus", "rectangle.badge.plus", "aspectratio", "doc.badge.plus",
+  "list.number", "viewfinder", "rectangle.dashed",
   "square.grid.2x2", "pentagon", "textformat", "paintpalette", "bolt", "sparkles", "crop", "wand.and.stars",
   "eye", "scope", "square.and.arrow.up", "scribble.variable", "folder", "scissors", "cursorarrow",
   "slider.horizontal.3", "waveform.path.ecg", "sun.max", "ruler", "star", "iphone", "play.rectangle"
@@ -744,8 +745,15 @@ const CATALOG = [
   { group: "Artboard Cepat", title: "IG Story / Reels 9:16 (1080×1920)", kind: "button", btnTitle: "9:16", sfSymbol: "iphone", width: 58, tintHex: "#7C3AED", action: { type: "createArtboard", hudLabel: "Artboard Story (1080×1920)", artboard: { width: 1080, height: 1920, slides: 1, gap: 100, target: "currentDoc", carouselMode: "seamless" } } },
   { group: "Artboard Cepat", title: "IG Square 1:1 (1080×1080)", kind: "button", btnTitle: "1:1", sfSymbol: "square", width: 54, tintHex: "#2563EB", action: { type: "createArtboard", hudLabel: "Artboard Square (1080×1080)", artboard: { width: 1080, height: 1080, slides: 1, gap: 100, target: "currentDoc", carouselMode: "seamless" } } },
   { group: "Artboard Cepat", title: "Carousel 3× 3:4 Seamless (3240×1440)", kind: "button", btnTitle: "3×Car", sfSymbol: "rectangle.3.group", width: 68, tintHex: "#0D9488", action: { type: "createArtboard", hudLabel: "Carousel 3× 3:4 (3240×1440)", artboard: { width: 1080, height: 1440, slides: 3, gap: 100, target: "currentDoc", carouselMode: "seamless" } } },
-  { group: "Artboard Cepat", title: "New Doc: Carousel 5× Grid", kind: "button", btnTitle: "5×Grid", sfSymbol: "square.grid.3x2", width: 72, tintHex: "#D97706", action: { type: "createArtboard", hudLabel: "New Doc: Carousel 5× Grid", artboard: { width: 1080, height: 1440, slides: 5, gap: 120, target: "newDoc", carouselMode: "grid" } } },
+  { group: "Artboard Cepat", title: "New Doc: 5 Artboard Urut (Slide 01..05)", kind: "button", btnTitle: "5×Urut", sfSymbol: "square.grid.3x2", width: 72, tintHex: "#D97706", action: { type: "createArtboard", hudLabel: "Buat 5 Artboard Urut (Slide 01..05)", artboard: { width: 1080, height: 1440, slides: 5, gap: 120, target: "newDoc", carouselMode: "grid" } } },
+  { group: "Artboard Cepat", title: "Auto-Rename Artboards Urut (Slide 01..N)", kind: "button", btnTitle: "Urut", sfSymbol: "list.number", width: 62, tintHex: "#0D9488", action: { type: "affinityScript", scriptName: "AutoRename_Artboards_Urut.js", hudLabel: "Urutkan Nama Artboard (Slide 01..N)" } },
+  { group: "Artboard Cepat", title: "Rapikan Posisi + Rename Artboard Urut", kind: "button", btnTitle: "Rapikan", sfSymbol: "square.grid.3x2", width: 74, tintHex: "#0284C7", action: { type: "affinityScript", scriptName: "Arrange_And_Rename_Artboards_Urut.js", hudLabel: "Rapikan Posisi & Urutkan Artboard" } },
   { group: "Artboard Cepat", title: "Convert Object to Artboard", kind: "button", btnTitle: "→AB", sfSymbol: "aspectratio", width: 64, action: { type: "menu", menuPaths: [["Vector", "Convert Object to Artboard"], ["Layer", "Convert Object to Artboard"]], fallbackTitles: ["Convert Object to Artboard"], hudLabel: "Convert Object to Artboard" } },
+
+  { group: "Safe Area Guides", title: "Safe Area IG Feed 3:4 (1080×1440 + 1:1 Crop)", kind: "button", btnTitle: "Safe 3:4", sfSymbol: "viewfinder", width: 76, tintHex: "#0284C7", action: { type: "createSafeArea", hudLabel: "Safe Area IG 3:4 + Crop 1:1", safeArea: { preset: "feed34", width: 1080, height: 1440, columns: 3, rows: 3, lockLayer: true } } },
+  { group: "Safe Area Guides", title: "Safe Area Reels / TikTok 9:16 (1080×1920)", kind: "button", btnTitle: "Safe 9:16", sfSymbol: "iphone", width: 80, tintHex: "#DB2777", action: { type: "createSafeArea", hudLabel: "Safe Area Reels / TikTok 9:16", safeArea: { preset: "reels916", width: 1080, height: 1920, lockLayer: true } } },
+  { group: "Safe Area Guides", title: "Safe Area IG Square 1:1 (1080×1080)", kind: "button", btnTitle: "Safe 1:1", sfSymbol: "square", width: 76, tintHex: "#2563EB", action: { type: "createSafeArea", hudLabel: "Safe Area Square 1:1", safeArea: { preset: "square11", width: 1080, height: 1080, columns: 3, rows: 3, lockLayer: true } } },
+  { group: "Safe Area Guides", title: "Safe Area Carousel 3× (3240×1440 Dividers)", kind: "button", btnTitle: "Safe 3×", sfSymbol: "rectangle.3.group", width: 76, tintHex: "#7C3AED", action: { type: "createSafeArea", hudLabel: "Safe Area Carousel 3× (3240×1440)", safeArea: { preset: "carousel3x", width: 3240, height: 1440, columns: 3, lockLayer: true } } },
 
   { group: "Brush & Pixel", title: "Brush Size Scrubber", kind: "brushSizeSlider", width: 128 },
   { group: "Brush & Pixel", title: "Opacity Slider (1-100%)", kind: "opacitySlider", width: 186 },
@@ -1062,6 +1070,11 @@ function renderItemList() {
     if (it.action?.type === "createArtboard" && it.action.artboard) {
       const ab = it.action.artboard;
       subLabel = `artboard • ${ab.slides > 1 ? ab.slides + '× ' : ''}${ab.width}×${ab.height}`;
+    } else if (it.action?.type === "createSafeArea" && it.action.safeArea) {
+      const sa = it.action.safeArea;
+      subLabel = `safe area • ${sa.preset} (${sa.width}×${sa.height})`;
+    } else if (it.action?.type === "affinityScript") {
+      subLabel = `script • ${it.action.scriptName || 'custom JS'}`;
     } else if (it.action?.type === "sequence") {
       subLabel = `sequence • ${(it.action.steps || []).length} step`;
     } else if (it.subItems) {
@@ -1189,6 +1202,8 @@ function renderInspector() {
             <option value="menu" ${act.type==='menu'?'selected':''}>Klik Menu Affinity (Accessibility)</option>
             <option value="menuOrKey" ${act.type==='menuOrKey'?'selected':''}>Menu Affinity + Fallback Shortcut</option>
             <option value="createArtboard" ${act.type==='createArtboard'?'selected':''}>Buat Artboard Cepat (1-Tap Template)</option>
+            <option value="createSafeArea" ${act.type==='createSafeArea'?'selected':''}>1-Tap Safe Area Guide Generator</option>
+            <option value="affinityScript" ${act.type==='affinityScript'?'selected':''}>Jalankan Affinity v3 Script (.js)</option>
             <option value="sequence" ${act.type==='sequence'?'selected':''}>Urutan Multi-Aksi (Macro / 1.618)</option>
             <option value="url" ${act.type==='url'?'selected':''}>Buka URL / Scheme</option>
             <option value="shellScript" ${act.type==='shellScript'?'selected':''}>Jalankan Shell Script / CLI</option>
@@ -1309,6 +1324,59 @@ function renderInspector() {
       `;
     }
 
+    if (act.type === "createSafeArea") {
+      if (!act.safeArea) act.safeArea = { preset: "feed34", width: 1080, height: 1440, columns: 3, rows: 3, lockLayer: true };
+      const sa = act.safeArea;
+      html += `
+        <div class="ab-box">
+          <div class="field">
+            <label>Preset Safe Area Guide</label>
+            <select onchange="applySafeAreaPresetDefaults(this.value)">
+              <option value="feed34" ${sa.preset==='feed34'?'selected':''}>IG Feed 3:4 (1080×1440 + 1:1 Profile Crop)</option>
+              <option value="reels916" ${sa.preset==='reels916'?'selected':''}>IG Reels / TikTok 9:16 (1080×1920 Safe Zone)</option>
+              <option value="square11" ${sa.preset==='square11'?'selected':''}>IG Square 1:1 (1080×1080 + Rule of Thirds)</option>
+              <option value="carousel3x" ${sa.preset==='carousel3x'?'selected':''}>Carousel 3× Seamless (3240×1440 Dividers)</option>
+              <option value="custom" ${sa.preset==='custom'?'selected':''}>Custom Grid &amp; Margins</option>
+            </select>
+          </div>
+          <div class="row2">
+            <div class="field"><label>Lebar (px)</label><input type="number" min="16" max="16000" value="${sa.width}" oninput="updateSafeAreaSpec('width', Number(this.value)||1080)"></div>
+            <div class="field"><label>Tinggi (px)</label><input type="number" min="16" max="16000" value="${sa.height}" oninput="updateSafeAreaSpec('height', Number(this.value)||1440)"></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label>Kolom Grid</label><input type="number" min="1" max="12" value="${sa.columns ?? 3}" oninput="updateSafeAreaSpec('columns', Math.max(1, Number(this.value)||1))"></div>
+            <div class="field"><label>Baris Grid</label><input type="number" min="1" max="12" value="${sa.rows ?? 3}" oninput="updateSafeAreaSpec('rows', Math.max(1, Number(this.value)||1))"></div>
+          </div>
+          <div class="check-row" style="margin-top:4px;">
+            <input id="saLockChk" type="checkbox" ${sa.lockLayer!==false?'checked':''} onchange="updateSafeAreaSpec('lockLayer', this.checked)">
+            <label for="saLockChk">Auto-Group &amp; Lock layer Safe Area setelah paste</label>
+          </div>
+        </div>
+      `;
+    }
+
+    if (act.type === "affinityScript") {
+      html += `
+        <div class="ab-box">
+          <div class="field">
+            <label>Script Bawaan (AffinityScripts/)</label>
+            <select onchange="updateActionField('scriptName', this.value)">
+              <option value="">-- Custom Inline Code di bawah --</option>
+              <option value="AutoRename_Artboards_Urut.js" ${act.scriptName==='AutoRename_Artboards_Urut.js'?'selected':''}>AutoRename_Artboards_Urut.js (Slide 01..N)</option>
+              <option value="Arrange_And_Rename_Artboards_Urut.js" ${act.scriptName==='Arrange_And_Rename_Artboards_Urut.js'?'selected':''}>Arrange_And_Rename_Artboards_Urut.js (Rapikan + Slide 01..N)</option>
+              <option value="GoldenRatio_Font_Up_1618.js" ${act.scriptName==='GoldenRatio_Font_Up_1618.js'?'selected':''}>GoldenRatio_Font_Up_1618.js (* 1.618)</option>
+              <option value="GoldenRatio_Font_Down_1618.js" ${act.scriptName==='GoldenRatio_Font_Down_1618.js'?'selected':''}>GoldenRatio_Font_Down_1618.js (/ 1.618)</option>
+              <option value="GoldenRatio_Duplicate_Down_1618.js" ${act.scriptName==='GoldenRatio_Duplicate_Down_1618.js'?'selected':''}>GoldenRatio_Duplicate_Down_1618.js (Dup / 1.618)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Custom JS Code (opsional, menimpa script bawaan)</label>
+            <textarea placeholder="// Paste kode Affinity v3 JS SDK di sini jika ingin script custom" oninput="updateActionField('scriptCode', this.value)">${escapeHtml(act.scriptCode || '')}</textarea>
+          </div>
+        </div>
+      `;
+    }
+
     html += `
       <div class="field">
         <label>Teks Notifikasi HUD</label>
@@ -1402,6 +1470,9 @@ function renderSequenceStepHtml(st, si) {
   if (st.type === "shellScript") {
     inner += `<div class="field"><label>Shell</label><input type="text" value="${escapeAttr(st.command||'')}" oninput="updateStepField(${si},'command',this.value)"></div>`;
   }
+  if (st.type === "affinityScript") {
+    inner += `<div class="field"><label>Script File (.js)</label><input type="text" value="${escapeAttr(st.scriptName||'')}" oninput="updateStepField(${si},'scriptName',this.value)"></div>`;
+  }
 
   return `
     <div class="seq-step">
@@ -1412,6 +1483,8 @@ function renderSequenceStepHtml(st, si) {
           <option value="menu" ${st.type==='menu'?'selected':''}>Menu Affinity</option>
           <option value="menuOrKey" ${st.type==='menuOrKey'?'selected':''}>Menu / Key</option>
           <option value="createArtboard" ${st.type==='createArtboard'?'selected':''}>Create Artboard</option>
+          <option value="createSafeArea" ${st.type==='createSafeArea'?'selected':''}>Safe Area Guide</option>
+          <option value="affinityScript" ${st.type==='affinityScript'?'selected':''}>Affinity Script</option>
           <option value="url" ${st.type==='url'?'selected':''}>URL</option>
           <option value="shellScript" ${st.type==='shellScript'?'selected':''}>Shell Script</option>
         </select>
@@ -1761,6 +1834,12 @@ function updateActionField(field, value) {
     if (value === "createArtboard" && !t.action.artboard) {
       t.action.artboard = { width: 1080, height: 1440, slides: 1, gap: 100, target: "currentDoc", carouselMode: "seamless" };
     }
+    if (value === "createSafeArea" && !t.action.safeArea) {
+      t.action.safeArea = { preset: "feed34", width: 1080, height: 1440, columns: 3, rows: 3, lockLayer: true };
+    }
+    if (value === "affinityScript" && !t.action.scriptName && !t.action.scriptCode) {
+      t.action.scriptName = "AutoRename_Artboards_Urut.js";
+    }
     if (value === "sequence" && !t.action.steps) {
       t.action.steps = [{ type: "keystroke", key: ".", modifiers: ["cmd", "shift"] }];
       t.action.stepDelayMs = t.action.stepDelayMs ?? 45;
@@ -1768,6 +1847,29 @@ function updateActionField(field, value) {
     renderItemList();
     renderInspector();
   }
+}
+
+function updateSafeAreaSpec(field, value) {
+  const t = getEditingTarget();
+  if (!t || !t.action) return;
+  if (!t.action.safeArea) t.action.safeArea = { preset: "feed34", width: 1080, height: 1440, columns: 3, rows: 3, lockLayer: true };
+  t.action.safeArea[field] = value;
+  renderItemList();
+}
+
+function applySafeAreaPresetDefaults(preset) {
+  const t = getEditingTarget();
+  if (!t || !t.action) return;
+  const presets = {
+    feed34: { preset: "feed34", width: 1080, height: 1440, columns: 3, rows: 3, lockLayer: true },
+    reels916: { preset: "reels916", width: 1080, height: 1920, lockLayer: true },
+    square11: { preset: "square11", width: 1080, height: 1080, columns: 3, rows: 3, lockLayer: true },
+    carousel3x: { preset: "carousel3x", width: 3240, height: 1440, columns: 3, lockLayer: true },
+    custom: { preset: "custom", width: 1080, height: 1440, marginTop: 60, marginRight: 60, marginBottom: 60, marginLeft: 60, columns: 3, rows: 3, lockLayer: true }
+  };
+  t.action.safeArea = Object.assign({}, presets[preset] || presets.feed34);
+  renderItemList();
+  renderInspector();
 }
 
 function updateArtboardSpec(field, value) {

@@ -354,6 +354,101 @@
           ]
         },
         {
+          "id": "art_urut_rename",
+          "kind": "button",
+          "title": "Urut",
+          "sfSymbol": "list.number",
+          "tintHex": "#0D9488",
+          "width": 58,
+          "action": {
+            "type": "affinityScript",
+            "scriptName": "AutoRename_Artboards_Urut.js",
+            "hudLabel": "Urutkan Nama Artboard (Slide 01..N)"
+          }
+        },
+        {
+          "id": "art_safearea_popover",
+          "kind": "popoverGroup",
+          "title": "Safe",
+          "sfSymbol": "viewfinder",
+          "width": 62,
+          "subItems": [
+            {
+              "id": "sa_feed_34",
+              "kind": "button",
+              "title": "Safe 3:4",
+              "sfSymbol": "rectangle.portrait",
+              "width": 80,
+              "action": {
+                "type": "createSafeArea",
+                "hudLabel": "Safe Area IG 3:4 + Crop 1:1",
+                "safeArea": {
+                  "preset": "feed34",
+                  "width": 1080,
+                  "height": 1440,
+                  "columns": 3,
+                  "rows": 3,
+                  "lockLayer": true
+                }
+              }
+            },
+            {
+              "id": "sa_reels_916",
+              "kind": "button",
+              "title": "Safe 9:16",
+              "sfSymbol": "iphone",
+              "width": 84,
+              "action": {
+                "type": "createSafeArea",
+                "hudLabel": "Safe Area Reels / TikTok 9:16",
+                "safeArea": {
+                  "preset": "reels916",
+                  "width": 1080,
+                  "height": 1920,
+                  "lockLayer": true
+                }
+              }
+            },
+            {
+              "id": "sa_square_11",
+              "kind": "button",
+              "title": "Safe 1:1",
+              "sfSymbol": "square",
+              "width": 80,
+              "action": {
+                "type": "createSafeArea",
+                "hudLabel": "Safe Area Square 1:1",
+                "safeArea": {
+                  "preset": "square11",
+                  "width": 1080,
+                  "height": 1080,
+                  "columns": 3,
+                  "rows": 3,
+                  "lockLayer": true
+                }
+              }
+            },
+            {
+              "id": "sa_carousel_3x",
+              "kind": "button",
+              "title": "Safe 3×",
+              "sfSymbol": "rectangle.3.group",
+              "width": 78,
+              "action": {
+                "type": "createSafeArea",
+                "hudLabel": "Safe Area Carousel 3× (3240×1440)",
+                "safeArea": {
+                  "preset": "carousel3x",
+                  "width": 3240,
+                  "height": 1440,
+                  "columns": 3,
+                  "lockLayer": true
+                }
+              }
+            }
+          ]
+        },
+        {
           "id": "art_all_popover",
           "kind": "popoverGroup",
           "title": "All",
@@ -420,12 +515,12 @@
             {
               "id": "ab_car_5x_grid",
               "kind": "button",
-              "title": "Car 5× Grid",
+              "title": "5× Urut",
               "sfSymbol": "square.grid.3x2",
-              "width": 92,
+              "width": 84,
               "action": {
                 "type": "createArtboard",
-                "hudLabel": "New Doc: Carousel 5× Grid",
+                "hudLabel": "Buat 5 Artboard Urut (Slide 01..05)",
                 "artboard": {
                   "width": 1080,
                   "height": 1440,
@@ -434,6 +529,18 @@
                   "target": "newDoc",
                   "carouselMode": "grid"
                 }
+              }
+            },
+            {
+              "id": "art_urut_arrange",
+              "kind": "button",
+              "title": "Rapikan Urut",
+              "sfSymbol": "list.number",
+              "width": 98,
+              "action": {
+                "type": "affinityScript",
+                "scriptName": "Arrange_And_Rename_Artboards_Urut.js",
+                "hudLabel": "Rapikan Posisi & Urutkan Artboard"
               }
             },
             {
