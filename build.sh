@@ -94,7 +94,13 @@ cp -R "$ROOT/AffinityScripts" "$RES_DIR/AffinityScripts"
 /usr/libexec/PlistBuddy -c "Add :LSMinimumSystemVersionByArchitecture:arm64 string $ARM_MIN_OS" "$CONTENTS/Info.plist"
 /usr/libexec/PlistBuddy -c "Add :LSMinimumSystemVersionByArchitecture:x86_64 string $X86_MIN_OS" "$CONTENTS/Info.plist"
 
-SIGN_IDENTITY="${SIGN_IDENTITY:--}"
+if [[ -z "${SIGN_IDENTITY:-}" ]]; then
+  if security find-identity -v -p codesigning 2>/dev/null | grep -q "AffinityTouchBar Local Dev"; then
+    SIGN_IDENTITY="AffinityTouchBar Local Dev"
+  else
+    SIGN_IDENTITY="-"
+  fi
+fi
 echo "==> Code signing bundle (identity: $SIGN_IDENTITY)..."
 codesign --force --deep --sign "$SIGN_IDENTITY" "$APP_BUNDLE"
 
