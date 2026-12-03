@@ -107,13 +107,37 @@ codesign --force --deep --sign "$SIGN_IDENTITY" "$APP_BUNDLE"
 echo "==> Verifying binary architectures..."
 lipo -info "$MACOS_DIR/$APP_NAME"
 
-if [[ "${1:-}" == "--zip" ]]; then
+DO_ZIP=0
+DO_DMG=0
+DO_RUN=0
+for arg in "$@"; do
+  case "$arg" in
+    --zip) DO_ZIP=1 ;;
+    --dmg) DO_DMG=1 ;;
+    --run) DO_RUN=1 ;;
+  esac
+done
+
+if [[ "$DO_ZIP" -eq 1 ]]; then
   echo "==> Packaging release zip..."
   ditto -c -k --keepParent "$APP_BUNDLE" "$BUILD_DIR/${APP_NAME}-Universal-macOS.zip"
   echo "Release archive: $BUILD_DIR/${APP_NAME}-Universal-macOS.zip"
 fi
 
-if [[ "${1:-}" == "--run" || "${2:-}" == "--run" ]]; then
+if [[ "$DO_DMG" -eq 1 ]]; then
+  echo "==> Packaging release dmg..."
+  DMG_STAGE="$BUILD_DIR/dmg_staging"
+  DMG_PATH="$BUILD_DIR/${APP_NAME}-Universal-macOS.dmg"
+  rm -rf "$DMG_STAGE" "$DMG_PATH"
+  mkdir -p "$DMG_STAGE"
+  cp -R "$APP_BUNDLE" "$DMG_STAGE/"
+  ln -s /Applications "$DMG_STAGE/Applications"
+  hdiutil create -volname "$APP_NAME" -srcfolder "$DMG_STAGE" -ov -format UDZO "$DMG_PATH"
+  rm -rf "$DMG_STAGE"
+  echo "Release DMG: $DMG_PATH"
+fi
+
+if [[ "$DO_RUN" -eq 1 ]]; then
   echo "==> Launching $APP_NAME..."
   pkill -x "$APP_NAME" 2>/dev/null || true
   open "$APP_BUNDLE"

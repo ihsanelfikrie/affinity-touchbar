@@ -6,6 +6,9 @@ on:
       - 'v*'
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: macos-15
@@ -13,13 +16,46 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Build Universal Binary (Intel 10.15+ & Apple Silicon 11.0+)
+      - name: Build Universal Binary (.dmg + .zip, Intel 10.15+ & Apple Silicon 11.0+)
         run: |
           chmod +x build.sh
-          ./build.sh --zip
+          ./build.sh --zip --dmg
 
       - name: Upload Build Artifact
         uses: actions/upload-artifact@v4
         with:
           name: AffinityTouchBar-Universal-macOS
-          path: build/AffinityTouchBar-Universal-macOS.zip
+          path: |
+            build/AffinityTouchBar-Universal-macOS.dmg
+            build/AffinityTouchBar-Universal-macOS.zip
+
+      - name: Publish GitHub Release on Tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" \
+              build/AffinityTouchBar-Universal-macOS.dmg \
+              build/AffinityTouchBar-Universal-macOS.zip \
+              --clobber
+          else
+            printf '%s\n' \
+              "## Cara Pasang Cepat (macOS Intel & Apple Silicon)" \
+              "1. Download **AffinityTouchBar-Universal-macOS.dmg** di bagian Assets di bawah." \
+              "2. Buka file \`.dmg\`, lalu seret **AffinityTouchBar.app** ke folder **Applications**." \
+              "3. Jika macOS memblokir saat pertama dibuka (*unidentified developer*), klik **Done** lalu **System Settings -> Privacy & Security -> Open Anyway**. Jika muncul pesan *\"is damaged\"*, jalankan di Terminal:" \
+              "\`\`\`bash" \
+              "xattr -cr /Applications/AffinityTouchBar.app" \
+              "\`\`\`" \
+              "4. Aktifkan **AffinityTouchBar** di **System Settings -> Privacy & Security -> Accessibility**, lalu buka Affinity!" \
+              "" \
+              "---" > /tmp/release_notes.md
+            gh release create "$TAG" \
+              build/AffinityTouchBar-Universal-macOS.dmg \
+              build/AffinityTouchBar-Universal-macOS.zip \
+              --title "AffinityTouchBar $TAG" \
+              --notes "$(cat /tmp/release_notes.md)" \
+              --generate-notes
+          fi

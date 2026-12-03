@@ -4,6 +4,52 @@ Open-source macOS Touch Bar companion for **Affinity** (Affinity v3 by Canva + A
 
 ![macOS](https://img.shields.io/badge/macOS-Universal-black) ![Architecture](https://img.shields.io/badge/Arch-arm64%20%2B%20x86__64-blue) ![License](https://img.shields.io/badge/License-MIT-green)
 
+---
+
+## Download & Cara Pasang di MacBook (Mudah, Tanpa Coding)
+
+### 1. Download File `.dmg`
+- Buka halaman [**Latest Release (v1.0.0)**](https://github.com/ihsanelfikrie/affinity-touchbar/releases/latest)
+- Download **`AffinityTouchBar-Universal-macOS.dmg`** *(ukuran ~1 MB, sudah mendukung MacBook Touch Bar **Intel & Apple Silicon M1/M2**)*.
+
+### 2. Pindahkan ke Applications
+- Klik dua kali file `.dmg` yang barusan didownload.
+- Seret ikon **`AffinityTouchBar.app`** ke dalam shortcut folder **`Applications`** di sebelah kanannya.
+
+### 3. Buka Pertama Kali *(Jika Diblokir Gatekeeper macOS)*
+Karena app ini open-source gratis (tidak lewat Mac App Store), macOS akan memunculkan peringatan keamanan pada pembukaan pertama:
+- **Cara GUI (tanpa Terminal):**
+  1. Buka **`Applications`** ➔ klik dua kali **`AffinityTouchBar`**.
+  2. Jika muncul pop-up *"AffinityTouchBar cannot be verified"* / *"cannot be opened"*, klik **Done** / **OK**.
+  3. Buka **System Settings ➔ Privacy & Security**, scroll ke bawah ke bagian **Security**, lalu klik tombol **Open Anyway** (masukkan password/Touch ID Mac).
+- **Jika muncul pesan *"AffinityTouchBar is damaged and can't be opened"*:**
+  Buka aplikasi **Terminal** bawaan Mac, paste perintah di bawah ini, lalu tekan Enter:
+  ```bash
+  xattr -cr /Applications/AffinityTouchBar.app
+  ```
+  Setelah itu buka lagi **`AffinityTouchBar`** dari Applications—langsung aman berjalan.
+
+### 4. Aktifkan Izin Accessibility *(Wajib Agar Tombol & Slider Berfungsi)*
+Saat pertama dibuka, app akan meminta izin Accessibility agar bisa mengirim shortcut & membaca menu Affinity:
+1. Buka **System Settings ➔ Privacy & Security ➔ Accessibility**.
+2. Nyalakan toggle **`AffinityTouchBar`** (atau klik ikon **`+`** jika belum ada, lalu pilih `Applications/AffinityTouchBar.app`).
+3. **Selesai!** Ikon Touch Bar akan muncul di **Menu Bar atas Mac**. Tekan **`Cmd + ,`** dari menu tersebut untuk buka **Dashboard**, atau langsung buka **Affinity**—Touch Bar akan menyala otomatis.
+
+<details>
+<summary>🇬🇧 Quick Install Guide (English)</summary>
+
+1. Download **`AffinityTouchBar-Universal-macOS.dmg`** from [**Latest Releases**](https://github.com/ihsanelfikrie/affinity-touchbar/releases/latest).
+2. Open the `.dmg` and drag **`AffinityTouchBar.app`** into **`Applications`**.
+3. First launch (non-notarized open-source app): if macOS warns about unidentified developer, click **Done**, go to **System Settings → Privacy & Security → Open Anyway**. If macOS says the app *"is damaged"*, clear the download quarantine attribute in Terminal:
+   ```bash
+   xattr -cr /Applications/AffinityTouchBar.app
+   ```
+4. Enable **`AffinityTouchBar`** under **System Settings → Privacy & Security → Accessibility**, then launch **Affinity**—your Touch Bar will switch automatically!
+
+</details>
+
+---
+
 ## Why This Exists
 
 Adobe Photoshop shipped contextual Touch Bar sliders for brush size, opacity, and layer properties, while modern **Affinity (`com.canva.affinity`)** has no customizable Touch Bar studio controls, brush sliders, boolean actions, or preset bars. **AffinityTouchBar** bridges that gap as a lightweight menu bar helper that automatically activates when Affinity is frontmost and restores your normal Touch Bar as soon as you switch apps.
@@ -53,10 +99,10 @@ chmod +x build.sh
 ./build.sh --run
 ```
 
-To build a shareable Universal `.zip`:
+To build a shareable Universal `.dmg` installer and `.zip`:
 
 ```bash
-./build.sh --zip
+./build.sh --zip --dmg
 ```
 
 ## Credits & License
